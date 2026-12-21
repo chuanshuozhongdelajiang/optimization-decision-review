@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>优化与决策 · 五天通关网页版</title>
+<style>
+:root{
+  --navy:#103a5c; --navy2:#1b5a7a; --teal:#0f7b7b; --ink:#1f2937;
+  --muted:#64748b; --line:#d8e3ee; --card:#ffffff; --bg:#f2f6fa;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; color:var(--ink); font-size:15.5px; line-height:1.72;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:radial-gradient(circle at 8% 0%, rgba(15,123,123,.09), transparent 28%), radial-gradient(circle at 92% 8%, rgba(16,58,92,.08), transparent 26%), var(--bg);
+  -webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit}
+.sitehead{position:sticky; top:0; z-index:60; background:rgba(255,255,255,.93); backdrop-filter:blur(14px); border-bottom:1px solid var(--line); box-shadow:0 2px 12px rgba(16,58,92,.05);}
+.headrow{max-width:1180px; margin:0 auto; padding:11px 18px 0; display:flex; align-items:center; justify-content:space-between; gap:12px;}
+.brand{font-size:20px; font-weight:800; color:var(--navy); letter-spacing:.4px; line-height:1.25;}
+.brand small{display:block; font-size:11.5px; color:var(--muted); font-weight:400; margin-top:1px; letter-spacing:0;}
+.examdate{font-size:12.5px; color:#fff; background:var(--teal); border-radius:999px; padding:4px 12px; white-space:nowrap;}
+.tabs{max-width:1180px; margin:0 auto; padding:8px 18px 10px; display:flex; gap:8px; overflow-x:auto; scrollbar-width:none;}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto; border:1px solid #cfdbe7; background:#fff; border-radius:12px; padding:6px 12px; cursor:pointer; text-align:left; line-height:1.3; transition:all .15s ease;}
+.tab b{display:block; font-size:14px; color:#163e60;}
+.tab span{display:block; font-size:11px; color:#708196; margin-top:1px;}
+.tab:hover{border-color:#8fb2c9; transform:translateY(-1px);}
+.tab.active{background:linear-gradient(135deg,#123b5d,#175d78); border-color:#123b5d; box-shadow:0 5px 14px rgba(16,58,92,.22);}
+.tab.active b,.tab.active span{color:#fff;}
+main{max-width:1180px; margin:0 auto; padding:20px 18px 56px;}
+.dayview{display:none; scroll-margin-top:120px;}
+.dayview.active{display:block;}
+
+.dayhero{position:relative; overflow:hidden; border-radius:18px; padding:25px 27px 22px; margin-bottom:18px; color:#fff; background:linear-gradient(120deg,#0e3354 0%,#15506c 56%,#0e7a79 100%); box-shadow:0 14px 34px rgba(15,53,87,.18);}
+.dayhero::after{content:attr(data-num); position:absolute; right:22px; bottom:-44px; font-size:160px; line-height:1; font-weight:900; opacity:.08; letter-spacing:-8px; pointer-events:none;}
+.hero-kicker{font-size:12.5px; opacity:.8; letter-spacing:1.2px; margin-bottom:5px;}
+.dayhero h1{margin:0 0 7px; font-size:27px; line-height:1.3; letter-spacing:.6px; font-weight:800;}
+.hero-sub{margin:0; font-size:14.5px; opacity:.9; max-width:820px;}
+.hero-tags{display:flex; flex-wrap:wrap; gap:7px; margin-top:13px; position:relative; z-index:1;}
+.chip{font-size:12px; padding:2px 9px; border-radius:999px; background:rgba(255,255,255,.15); border:1px solid rgba(255,255,255,.23); color:#fff;}
+.checkin{position:absolute; right:24px; top:22px; z-index:2; border:1px solid rgba(255,255,255,.38); background:rgba(255,255,255,.12); color:#fff; border-radius:999px; padding:6px 13px; font-size:12.5px; cursor:pointer; transition:all .15s ease;}
+.checkin:hover{background:rgba(255,255,255,.22);}
+.checkin.done{background:#ffd166; color:#123b5d; border-color:#ffd166; font-weight:700;}
+.toc{display:flex; flex-wrap:wrap; gap:6px; margin-top:15px; position:relative; z-index:2;}
+.toc button{border:1px solid rgba(255,255,255,.25); background:rgba(255,255,255,.1); color:#fff; border-radius:999px; padding:3px 10px; font-size:12px; cursor:pointer; transition:all .15s ease;}
+.toc button:hover{background:rgba(255,255,255,.24);}
+
+.sheet{background:var(--card); border:1px solid #dce7f1; border-radius:16px; padding:21px 24px 18px; margin:0 0 18px; box-shadow:0 8px 24px rgba(24,58,91,.06);}
+.sheet > h2:first-child{margin-top:0;}
+h2{font-size:18.5px; line-height:1.4; color:#123b5d; margin:8px 0 11px; padding-left:12px; border-left:5px solid #16817f; font-weight:800; scroll-margin-top:120px;}
+h2 .en{font-size:12px; font-weight:400; color:#6b7c8d; margin-left:8px; letter-spacing:0;}
+h3{font-size:15.5px; color:#123b5d; margin:9px 0 4px;}
+p{margin:4px 0;}
+ul,ol{margin:4px 0; padding-left:20px;}
+li{margin:2px 0;}
+.small{font-size:.92em;}
+.tiny{font-size:.83em;}
+.gray{color:#6b7280;}
+.red{color:#b23b2e;}
+.teal{color:#0d6f76;}
+.blue{color:#1f4e79;}
+.formula{font-family:"Cambria Math","Times New Roman","STIX Two Math","Songti SC",serif;}
+sub,sup{font-size:68%; line-height:0;}
+.box{border:1px solid #cfdae4; border-radius:11px; padding:11px 14px; margin:10px 0; background:#f8fbfd;}
+.box.green{border-color:#b9dccf; background:#f3faf6;}
+.box.warn{border-color:#efc9a8; background:#fff8f1;}
+.box.red{border-color:#efc0bb; background:#fff6f5;}
+.box h3{margin:0 0 3px;}
+.grid2{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:14px; align-items:start;}
+.grid2 > *{min-width:0;}
+.sheet, .box, .dayview{min-width:0;}
+.strip{background:linear-gradient(100deg,#123b5d,#17516d); color:#fff; border-radius:10px; padding:9px 14px; font-size:14px; margin:10px 0 12px; box-shadow:0 4px 12px rgba(18,59,93,.12);}
+.strip b{color:#ffd166;}
+.pill{display:inline-block; background:#1f4e79; color:#fff; font-size:12px; padding:1px 8px; border-radius:999px; margin-right:4px;}
+.nlist{list-style:none; padding-left:0; counter-reset:n;}
+.nlist li{counter-increment:n; padding-left:24px; position:relative; margin:4px 0;}
+.nlist li::before{content:counter(n); position:absolute; left:0; top:4px; width:16px; height:16px; background:#1f6f78; color:#fff; border-radius:50%; font-size:10px; text-align:center; line-height:16px; font-weight:700;}
+.fbox{background:#f1f6fb; border-left:4px solid #1f4e79; padding:8px 12px; margin:8px 0; border-radius:0 8px 8px 0;}
+.kv{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
+.kv > div{background:#eef5fa; border:1px solid #cfdae4; border-radius:8px; padding:6px 10px; font-size:13px;}
+.concl{display:grid; grid-template-columns:1fr 1fr 1fr; gap:9px; margin:10px 0;}
+.concl > div{background:#eef5fa; border:1px solid #cfdae4; border-radius:9px; padding:7px 10px; font-size:13px;}
+.two{column-count:2; column-gap:14px;}
+.two .box{break-inside:avoid;}
+.plan{width:100%; border-collapse:collapse; font-size:13.5px; margin:8px 0 4px;}
+.plan td{border:1px solid #d7e1ea; padding:6px 9px; background:#fbfdff;}
+.plan td.t{width:17%; font-weight:700; color:#1f4e79; text-align:center; background:#eef5fa; white-space:nowrap;}
+.corr{width:100%; border-collapse:collapse; font-size:13.6px; margin:8px 0;}
+.corr th{background:#1f5f8b; color:#fff; font-weight:600; padding:6px 7px; border:1px solid #1b547a;}
+.corr td{border:1px solid #cfdae4; text-align:center; padding:5px 7px; vertical-align:middle;}
+.corr td.l{text-align:left;}
+.corr tr:nth-child(even) td{background:#f7fafc;}
+.stbl{width:100%; border-collapse:collapse; font-size:13px; text-align:center; font-family:"Consolas","SFMono-Regular","Microsoft YaHei",monospace; margin:8px 0;}
+.stbl td{border:1px solid #b9c7d4; padding:4px 5px; line-height:1.35;}
+.stbl .hdr{background:#eaf2f8; font-weight:700; color:#123b5d; font-family:inherit;}
+.stbl .zrow{background:#fff8e8; font-weight:700;}
+.stbl .dual{background:#e7f5ef; color:#0d6f76; font-weight:700;}
+.stbl .piv{background:#fff1b8; color:#b23b2e; font-weight:800;}
+.stbl .nz{color:#b23b2e; font-weight:700;}
+.tablewrap{width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; margin:8px 0;}
+.tablewrap > table{margin:0; min-width:460px;}
+.tablewrap > .plan{min-width:640px;}
+.foot{display:none;}
+.backtop{position:fixed; right:18px; bottom:18px; z-index:70; width:42px; height:42px; border-radius:50%; border:1px solid #cfdbe7; background:#fff; color:#123b5d; font-size:18px; cursor:pointer; box-shadow:0 6px 18px rgba(16,58,92,.16); display:none;}
+.backtop.show{display:block;}
+@media (max-width:760px){
+  body{font-size:15px;}
+  .headrow{padding:9px 14px 0; align-items:flex-start;}
+  .brand{font-size:17.5px;}
+  .examdate{font-size:11px; padding:3px 9px;}
+  .tabs{padding:7px 14px 9px;}
+  main{padding:14px 12px 46px;}
+  .dayhero{padding:20px 17px 18px; border-radius:15px;}
+  .dayview, h2{scroll-margin-top:112px;}
+  .dayhero h1{font-size:21px;}
+  .hero-sub{font-size:13px;}
+  .checkin{position:static; margin-top:12px;}
+  .sheet{padding:16px 14px 12px; border-radius:14px;}
+  h2{font-size:16.5px;}
+  .grid2{grid-template-columns:minmax(0,1fr); gap:10px;}
+  .toc{flex-wrap:nowrap; overflow-x:auto; padding-bottom:2px; scrollbar-width:none; -webkit-overflow-scrolling:touch;}
+  .toc::-webkit-scrollbar{display:none;}
+  .toc button{flex:0 0 auto;}
+  .concl{grid-template-columns:1fr;}
+  .kv{grid-template-columns:1fr;}
+  .two{column-count:1;}
+  .plan{font-size:12.5px;}
+  .corr{font-size:12.5px;}
+  .stbl{font-size:12px;}
+  .tablewrap > table{min-width:520px;}
+  .tablewrap > .plan{min-width:620px;}
+}
+@media print{
+  .sitehead,.tabs,.toc,.checkin,.backtop{display:none !important;}
+  body{background:#fff;}
+  main{max-width:none; padding:0;}
+  .dayview{display:block !important;}
+  .sheet{box-shadow:none; break-inside:avoid;}
+  .dayhero{box-shadow:none;}
+}
+/* 隐藏平台注入的评论区、工具栏与右下角“豆包AI生成”角标 */
+#miaoda-html-comment, #ccm-html-header-ssr{display:none !important;}
+</style>
+</head>
+<body>
+<header class="sitehead">
+  <div class="headrow">
+    <div class="brand">优化与决策 · 五天通关<small>2026.12.21 – 12.25 · 每天只看当天这一份</small></div>
+    <div class="examdate">12.25 周五晚 · 闭卷</div>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="按天切换">
+    <button class="tab" type="button" data-day="mon" role="tab" aria-controls="mon"><b>周一</b><span>线性规划</span></button>
+<button class="tab" type="button" data-day="tue" role="tab" aria-controls="tue"><b>周二</b><span>图与网络 + 对策论</span></button>
+<button class="tab" type="button" data-day="wed" role="tab" aria-controls="wed"><b>周三</b><span>动态规划 + 决策论</span></button>
+<button class="tab" type="button" data-day="thu" role="tab" aria-controls="thu"><b>周四</b><span>最优性条件 + 梯度法 + 罚函数 + 概念</span></button>
+<button class="tab" type="button" data-day="fri" role="tab" aria-controls="fri"><b>周五</b><span>错题回炉 + 考场保命单</span></button>
+  </nav>
+</header>
+<main>
+
+<section class="dayview" id="mon" aria-label="周一 线性规划">
+  <div class="dayhero" data-num="01">
+    <div class="hero-kicker">周一 · 12.21</div>
+    <h1>周一 · 线性规划</h1>
+    <p class="hero-sub">标准化 → 原始单纯形 → 写对偶 → 从最优表读对偶解</p>
+    <div class="hero-tags"><span class="chip">5.1 / 5.2 / 5.4 / 5.5</span><span class="chip">预计 7 小时</span><span class="chip">2 页精简</span></div>
+    <button class="checkin" type="button" data-day="mon">✓ 标记今日完成</button>
+    <div class="toc" data-day="mon" aria-label="本日目录"></div>
+  </div>
+  <article class="sheet">
+  
+  <div class="strip"><b>今天只做 4 件事：</b>标准化 → 原始单纯形 → 写对偶 → 从最优表读对偶解。建模、5.3 证明、5.6 对偶单纯形、影子价格全部不看。</div>
+  
+  <table class="plan">
+    <tr><td class="t">13:30–15:00</td><td>5.1 P9–12：背 5 条规则，独立化 P11–12 例</td><td class="t">15:00–17:30</td><td>5.4 P17–24：看懂 5 步，独立做 P19–21 例、P24 主观题</td></tr>
+    <tr><td class="t">18:30–20:30</td><td>5.5 P5–7、P13–17：写对偶 + 读对偶解 + 互补松弛</td><td class="t">20:30–21:30</td><td>5.2 解概念、5.3 P8 总结、5.4 P31–35 解的判别；闭卷默写</td></tr>
+  </table>
+
+  
+
+  <h2>① 标准化：5 条规则，按顺序套 <span class="en">5.1 P9–P12</span></h2>
+  
+  <div class="grid2">
+    <div>
+      <ul class="nlist">
+        <li><b>目标</b>：<span class="formula">min z</span> → 令 <span class="formula">z′ = −z</span>，改求 <span class="formula">max z′</span>。</li>
+        <li><b>约束</b>：≤ 左边<b>加</b>松弛变量；≥ 左边<b>减</b>剩余变量；= 不变；松弛/剩余变量目标系数都为 0。</li>
+        <li><b>右端项</b>：为负则两边同乘 <span class="formula">−1</span>，不等号反向。</li>
+        <li><b>变量符号</b>：<span class="formula">x ≤ 0</span> → <span class="formula">x′ = −x ≥ 0</span>；<span class="formula">x</span> 无约束 → <span class="formula">x = x′ − x″</span>（都 ≥0）。</li>
+        <li><b>有界变量</b> <span class="formula">a ≤ x ≤ b</span>：令 <span class="formula">x′ = x − a</span>，再<b>单独加一条约束</b> <span class="formula">x′ ≤ b − a</span>（配松弛变等式）。</li>
+      </ul>
+      <div class="box warn small" style="margin-top:3px">
+        标准型四要求：<b>max</b>、约束全 <b>=</b>、右端 <b>b ≥ 0</b>、变量全 <b>≥ 0</b>。求出解后去掉松弛变量并还原原变量。
+      </div>
+    </div>
+    <div class="box" style="margin:0">
+      <div class="small" style="font-weight:700;color:#1f4e79">母题：化标准型（5.1 P11–12）</div>
+      <div class="formula small" style="line-height:1.65">
+        min z = −x<sub>1</sub>+2x<sub>2</sub>−3x<sub>3</sub>+2x<sub>4</sub><br>
+        s.t. ① x<sub>1</sub>+x<sub>2</sub>+x<sub>3</sub>−x<sub>4</sub> ≤ 7<br>
+        ② x<sub>1</sub>−x<sub>2</sub>+x<sub>3</sub>+x<sub>4</sub> ≥ 2<br>
+        ③ −3x<sub>1</sub>+x<sub>2</sub>+2x<sub>3</sub> = −5<br>
+        x<sub>1</sub>≥0，x<sub>2</sub>≤0，x<sub>3</sub> 自由，−2≤x<sub>4</sub>≤1
+      </div>
+      <div class="tiny teal" style="margin:2px 0"><b>代换：</b>x<sub>2</sub>′=−x<sub>2</sub>；x<sub>3</sub>=x<sub>3</sub>′−x<sub>3</sub>″；x<sub>4</sub>′=x<sub>4</sub>+2（0≤x<sub>4</sub>′≤3）；①加 x<sub>5</sub>；②减 x<sub>6</sub>；③乘 −1；x<sub>4</sub>′≤3 配 x<sub>7</sub>。</div>
+      <div class="formula tiny" style="line-height:1.62;background:#fff;border:1px dashed #b9c7d4;border-radius:4px;padding:3px 5px">
+        max z′ = x<sub>1</sub>+2x<sub>2</sub>′+3x<sub>3</sub>′−3x<sub>3</sub>″−2x<sub>4</sub>′+4<br>
+        s.t. x<sub>1</sub>−x<sub>2</sub>′+x<sub>3</sub>′−x<sub>3</sub>″−x<sub>4</sub>′+x<sub>5</sub> = 5<br>
+        x<sub>1</sub>+x<sub>2</sub>′+x<sub>3</sub>′−x<sub>3</sub>″+x<sub>4</sub>′−x<sub>6</sub> = 4<br>
+        3x<sub>1</sub>+x<sub>2</sub>′−2x<sub>3</sub>′+2x<sub>3</sub>″ = 5<br>
+        x<sub>4</sub>′+x<sub>7</sub> = 3<br>
+        x<sub>1</sub>,x<sub>2</sub>′,x<sub>3</sub>′,x<sub>3</sub>″,x<sub>4</sub>′,x<sub>5</sub>,x<sub>6</sub>,x<sub>7</sub> ≥ 0
+      </div>
+      <div class="tiny red" style="margin-top:2px">最易漏：常数项 4 要留在目标函数里；x<sub>4</sub>′ 的上界 3 必须写成独立约束。</div>
+    </div>
+  </div>
+
+  
+
+  <h2>② 原始单纯形：5 步 + 4 种结果 <span class="en">5.4 P17–P24</span></h2>
+  
+  <div class="grid2">
+    <div class="box" style="margin:0">
+      <h3>算法 5 步（本课符号）</h3>
+      <ol class="small" style="margin:0;padding-left:15px">
+        <li><b>列初始表</b>：≤ 约束加松弛变量，松弛变量作初始基，C<sub>B</sub>=0。</li>
+        <li><b>算检验数</b>：<span class="formula">σ<sub>j</sub> = z<sub>j</sub> − c<sub>j</sub> = C<sub>B</sub>B<sup>−1</sup>P<sub>j</sub> − c<sub>j</sub></span>（本课约定）。</li>
+        <li><b>最优判别</b>：非基变量全部 <span class="formula">σ<sub>j</sub> ≥ 0</span> → 停，已最优；否则转下一步。</li>
+        <li><b>换入</b>：σ<sub>j</sub>&lt;0 中选最小的 σ<sub>k</sub>，x<sub>k</sub> 进基。<br><b>换出</b>：只在进基列算 <span class="formula">θ<sub>i</sub>=b<sub>i</sub>/a<sub>ik</sub></span>（仅 a<sub>ik</sub>&gt;0），最小者所在行出基；若该列全 ≤0 → 无界解。</li>
+        <li><b>旋转</b>：主元 a<sub>lk</sub> 化成 1，同列其余化成 0（所有行含 σ 行一起做初等行变换）；换 C<sub>B</sub>、X<sub>B</sub>，回第 2 步。</li>
+      </ol>
+    </div>
+    <div class="box warn" style="margin:0">
+      <h3>4 种结果怎么判</h3>
+      <ul class="small" style="margin:0;padding-left:14px">
+        <li><b>唯一最优</b>：全部 σ<sub>j</sub> ≥ 0，且非基变量 σ<sub>j</sub> 都 &gt; 0。</li>
+        <li><b>无穷多最优</b>：已最优，但某个<b>非基变量</b> σ<sub>j</sub>=0（该列换入得另一最优解）。</li>
+        <li><b>无界解</b>：存在 σ<sub>k</sub>&lt;0，且对应列 P<sub>k</sub> ≤ 0。</li>
+        <li><b>无可行解</b>：加人工变量后，最终表基中仍有<b>非零人工变量</b>（大 M/两阶段先放，时间够再看流程）。</li>
+      </ul>
+      <div class="tiny gray" style="margin-top:2px">退化：θ 并列时任选一个出基，可能得到基变量为 0 的解；不影响继续迭代。</div>
+    </div>
+  </div>
+
+  
+
+  <div class="grid2" style="margin-top:5px">
+    <div>
+      <div class="small" style="font-weight:700;color:#1f4e79">母题：max z=2x<sub>1</sub>+3x<sub>2</sub>，x<sub>1</sub>+2x<sub>2</sub>≤8，4x<sub>1</sub>≤16，4x<sub>2</sub>≤12，x≥0（5.4 P19–21）</div>
+      <div class="small" style="margin:2px 0">标准型加松弛 x<sub>3</sub>,x<sub>4</sub>,x<sub>5</sub>；初始基 (x<sub>3</sub>,x<sub>4</sub>,x<sub>5</sub>)=(8,16,12)。<br>
+      <b>三轮换基：</b><br>
+      ① x<sub>2</sub> 进（σ=−3），x<sub>5</sub> 出（θ=3），主元 <b>4</b>；得 z=9，σ=(−2,0,0,0,3/4)。<br>
+      ② x<sub>1</sub> 进（σ=−2），x<sub>3</sub> 出（θ=2），主元 <b>1</b>；得 z=13，σ=(0,0,2,0,−1/4)。<br>
+      ③ x<sub>5</sub> 进（σ=−1/4），x<sub>4</sub> 出（θ=4），主元 <b>2</b>；得 z=14，σ=(0,0,3/2,1/8,0)。</div>
+    </div>
+    <div>
+      <div class="small" style="font-weight:700;color:#1f4e79;margin-bottom:2px">最终表（最优表）</div>
+      <table class="stbl">
+        <tr class="hdr"><td>C<sub>B</sub></td><td>X<sub>B</sub></td><td>b</td><td>x<sub>1</sub></td><td>x<sub>2</sub></td><td>x<sub>3</sub></td><td>x<sub>4</sub></td><td>x<sub>5</sub></td></tr>
+        <tr><td>2</td><td>x<sub>1</sub></td><td>4</td><td>1</td><td>0</td><td>0</td><td>1/4</td><td>0</td></tr>
+        <tr><td>0</td><td>x<sub>5</sub></td><td>4</td><td>0</td><td>0</td><td>−2</td><td>1/2</td><td>1</td></tr>
+        <tr><td>3</td><td>x<sub>2</sub></td><td>2</td><td>0</td><td>1</td><td>1/2</td><td>−1/8</td><td>0</td></tr>
+        <tr class="zrow"><td colspan="3">z = 14</td><td>0</td><td>0</td><td class="dual">3/2</td><td class="dual">1/8</td><td class="dual">0</td></tr>
+      </table>
+      <div class="tiny" style="margin-top:2px"><b>读解：</b>x<sub>1</sub>=4, x<sub>5</sub>=4, x<sub>2</sub>=2，其余为 0；原问题 <b>x*=(4,2)<sup>T</sup>，max z=14</b>。</div>
+    </div>
+  </div>
+
+  
+
+  <h2>③ 解的概念：一句话 <span class="en">5.2 P1–P4</span></h2>
+  
+  <div class="strip" style="padding:3px 9px">
+    基 B：m 个线性无关列组成的可逆方阵。令<b>非基变量 = 0</b> 解出的解 = <b>基解</b>；基解且 ≥0 = <b>基可行解</b>；使目标最优的基可行解 = <b>最优解</b>（对应可行域顶点）。
+  </div>
+
+  
+
+
+  
+</article><article class="sheet">
+  
+
+  <h2>④ 写对偶规划：一张表 + 一句口诀 <span class="en">5.5 P5–P7</span></h2>
+  
+  <div class="strip" style="padding:3px 9px">
+    <b>口诀：</b>矩阵转置；原右端 b → 对偶目标系数，原目标系数 c → 对偶右端；max ↔ min；<b>原变量符号决定对偶约束方向，原约束类型决定对偶变量符号</b>。
+  </div>
+  
+  <table class="corr">
+    <tr><th colspan="2">原问题（max）</th><th colspan="2">对偶问题（min）</th></tr>
+    <tr><td style="width:16%"><b>变量</b></td><td style="text-align:left">x<sub>i</sub> ≥ 0 / ≤ 0 / 无约束</td><td style="text-align:left">第 i 个约束：≥ 型 / ≤ 型 / = 型</td><td style="width:20%;text-align:left">对偶约束</td></tr>
+    <tr><td><b>约束</b></td><td style="text-align:left">第 j 个约束：≤ 型 / ≥ 型 / = 型</td><td style="text-align:left">y<sub>j</sub> ≥ 0 / ≤ 0 / 无约束</td><td style="text-align:left">对偶变量</td></tr>
+    <tr><td><b>系数</b></td><td style="text-align:left">右端项 b<sub>j</sub> → 对偶目标系数</td><td style="text-align:left">目标系数 c<sub>i</sub> → 对偶右端项</td><td style="text-align:left">A → A<sup>T</sup></td></tr>
+  </table>
+  
+  <div class="tiny gray" style="margin-bottom:3px">若原问题是 min，则把上表“原/对偶”和 max/min 对调后反向读（min→max；约束 ≥/≤/= → 对偶变量 ≥0/≤0/自由；变量 ≥0/≤0/自由 → 对偶约束 ≤/≥/=）。</div>
+
+  
+
+  <div class="grid2">
+    <div class="box green" style="margin:0">
+      <div class="small" style="font-weight:700;color:#1f4e79">例 1 对称型（5.5 P16）</div>
+      <div class="formula small" style="line-height:1.6">
+        原：max z=2x<sub>1</sub>+3x<sub>2</sub>，<br>
+        x<sub>1</sub>+2x<sub>2</sub>≤8 (y<sub>1</sub>)，4x<sub>1</sub>≤16 (y<sub>2</sub>)，4x<sub>2</sub>≤12 (y<sub>3</sub>)，x≥0。<br>
+        对偶：min w=8y<sub>1</sub>+16y<sub>2</sub>+12y<sub>3</sub><br>
+        s.t. y<sub>1</sub>+4y<sub>2</sub> ≥ 2；2y<sub>1</sub>+4y<sub>3</sub> ≥ 3；y≥0。
+      </div>
+      <div class="tiny gray">规律：max 的 ≤ 约束 → y≥0；x≥0 → 对偶约束 ≥。</div>
+    </div>
+    <div class="box warn" style="margin:0">
+      <div class="small" style="font-weight:700;color:#1f4e79">例 2 非对称型（5.5 P7 原例）</div>
+      <div class="formula tiny" style="line-height:1.55">
+        原：min z=2x<sub>1</sub>+3x<sub>2</sub>−5x<sub>3</sub>+x<sub>4</sub><br>
+        s.t. ① x<sub>1</sub>+x<sub>2</sub>−3x<sub>3</sub>+x<sub>4</sub> ≥ 5 (y<sub>1</sub>)<br>
+        ② 2x<sub>1</sub>+2x<sub>3</sub>−x<sub>4</sub> ≤ 4 (y<sub>2</sub>)　③ x<sub>2</sub>+x<sub>3</sub>+x<sub>4</sub> = 6 (y<sub>3</sub>)<br>
+        x<sub>1</sub>≤0，x<sub>2</sub>,x<sub>3</sub>≥0，x<sub>4</sub> 无约束<br>
+        <b>对偶：</b>max w=5y<sub>1</sub>+4y<sub>2</sub>+6y<sub>3</sub><br>
+        s.t. y<sub>1</sub>+2y<sub>2</sub> ≥ 2；y<sub>1</sub>+y<sub>3</sub> ≤ 3；<br>
+        −3y<sub>1</sub>+2y<sub>2</sub>+y<sub>3</sub> ≤ −5；y<sub>1</sub>−y<sub>2</sub>+y<sub>3</sub> = 1；<br>
+        y<sub>1</sub>≥0，y<sub>2</sub>≤0，y<sub>3</sub> 无约束。
+      </div>
+    </div>
+  </div>
+
+  
+
+  <h2>⑤ 对偶理论：只记结论 + 两种用法 <span class="en">5.5 P13–P17</span></h2>
+  
+  <div class="grid2">
+    <div class="box" style="margin:0">
+      <h3>A. 从最优单纯形表直接读对偶解（P17，必考）</h3>
+      <div class="small">适用：max 问题，原约束全为 ≤，加松弛变量得标准型。<br>
+      <b>操作：</b>看最终最优表，<b>最初加的松弛变量 x<sub>n+1</sub>,…,x<sub>n+m</sub> 下方的检验数 σ<sub>j</sub></b>，依次就是对偶最优解 y<sub>1</sub>*,…,y<sub>m</sub>*。</div>
+      <div class="fbox formula small" style="margin-top:3px">
+        上页最终表：x<sub>3</sub>,x<sub>4</sub>,x<sub>5</sub> 下方 σ = <b>(3/2, 1/8, 0)</b><br>
+        ⇒ y* = (3/2, 1/8, 0)<sup>T</sup><br>
+        对偶最优值 w* = 8×(3/2)+16×(1/8)+12×0 = <b>14 = max z</b>。
+      </div>
+      <div class="tiny gray">记：原问题最优解看 <b>b 列</b>；对偶最优解看 <b>松弛变量下面的 σ 行</b>。</div>
+    </div>
+    <div class="box green" style="margin:0">
+      <h3>B. 由对偶最优解反推原问题最优解（P13 例）</h3>
+      <div class="formula tiny" style="line-height:1.55">
+        原：max z=2x<sub>1</sub>+x<sub>2</sub>+5x<sub>3</sub>+6x<sub>4</sub><br>
+        s.t. 2x<sub>1</sub>+x<sub>3</sub>+x<sub>4</sub>≤8 (y<sub>1</sub>)；2x<sub>1</sub>+2x<sub>2</sub>+x<sub>3</sub>+2x<sub>4</sub>≤12 (y<sub>2</sub>)；x≥0。<br>
+        已知对偶最优 y<sub>1</sub>*=4, y<sub>2</sub>*=1。对偶：min w=8y<sub>1</sub>+12y<sub>2</sub>，
+        s.t. 2y<sub>1</sub>+2y<sub>2</sub>≥2；2y<sub>2</sub>≥1；y<sub>1</sub>+y<sub>2</sub>≥5；y<sub>1</sub>+2y<sub>2</sub>≥6；y≥0。
+      </div>
+      <div class="small" style="margin-top:2px"><b>解：</b>① 强对偶：z*=w*=8×4+12×1=<b>44</b>。<br>
+      ② y<sub>1</sub>*,y<sub>2</sub>*&gt;0 ⇒ 原两条约束取等。<br>
+      ③ 对偶约束①左=10&gt;2 ⇒ x<sub>1</sub>=0；②左=2&gt;1 ⇒ x<sub>2</sub>=0。<br>
+      ④ 代回：x<sub>3</sub>+x<sub>4</sub>=8，x<sub>3</sub>+2x<sub>4</sub>=12 ⇒ x<sub>3</sub>=x<sub>4</sub>=4。<br>
+      <b>x*=(0,0,4,4)<sup>T</sup>，z*=44。</b></div>
+      <div class="tiny gray">互补松弛：y<sub>j</sub>*&gt;0 ⇒ 原第 j 约束取等；对偶约束严格不等 ⇒ 对应 x<sub>i</sub>*=0。</div>
+    </div>
+  </div>
+
+  
+
+  <div class="box warn small" style="margin-top:4px">
+    <b>写对偶检查 3 件事：</b>① 方向：原 max → 对偶 min，原 min → 对偶 max；② 个数：对偶约束数 = 原变量数，对偶变量数 = 原约束数；③ 符号：逐条核对“原变量符号 ↔ 对偶约束方向”“原约束类型 ↔ 对偶变量符号”，别把 ≥/≤ 写反。
+  </div>
+
+  
+
+  <h2>⑥ 今晚过关自测（闭卷，做不到就回去看对应页）</h2>
+  
+  <div class="grid2">
+    <div class="box" style="margin:0;padding:4px 8px">
+      <div class="small"><b>默写：</b>① 标准化 5 条规则；② 单纯形 5 步；③ max→min 对偶对应关系；④ 最优表上哪一列读原解、哪一行读对偶解。</div>
+      <div class="small" style="margin-top:2px"><b>必做：</b>5.1 P11–12 标准化例；5.4 P19–21 单纯形例（闭卷重做三张表）；5.4 P24 自测题；5.5 P7 写对偶；5.5 P13 反推原解。</div>
+    </div>
+    <div class="box green" style="margin:0;padding:4px 8px">
+      <div class="small"><b>今日过关标准：</b>给一个线性规划，能独立完成<br>“标准化 → 列单纯形表迭代到最优 → 读出对偶最优解”全链条，中间符号不混、θ 不除负数。</div>
+      <div class="tiny red" style="margin-top:2px">符号坑：本课 σ<sub>j</sub>=z<sub>j</sub>−c<sub>j</sub>，max 最优判据是全部 σ<sub>j</sub> ≥ 0；别和教材 c<sub>j</sub>−z<sub>j</sub> ≤ 0 混用。</div>
+    </div>
+  </div>
+
+  
+
+
+  
+</article>
+</section>
+<section class="dayview" id="tue" aria-label="周二 图与网络 + 对策论">
+  <div class="dayhero" data-num="02">
+    <div class="hero-kicker">周二 · 12.22</div>
+    <h1>周二 · 图与网络 + 对策论</h1>
+    <p class="hero-sub">三种矩阵 → 最小树 → Dijkstra → 最大流 → 矩阵对策 LP</p>
+    <div class="hero-tags"><span class="chip">12.1–12.4</span><span class="chip">对策论 P25–28</span><span class="chip">预计 9 小时</span></div>
+    <button class="checkin" type="button" data-day="tue">✓ 标记今日完成</button>
+    <div class="toc" data-day="tue" aria-label="本日目录"></div>
+  </div>
+  <article class="sheet">
+  
+  <div class="strip"><b>今天主线：</b>三种矩阵会写 → 最小树会画 → Dijkstra 会列表 → 最大流会标号 → 矩阵对策会写 LP。深搜/广搜理论、最小费用流、对策论概念/优超/迭代法全部不看。</div>
+  
+  <table class="plan">
+    <tr><td class="t">08:30–10:00</td><td>12.1 基本概念 + 三种矩阵 + P21–26 习题</td><td class="t">10:00–11:30</td><td>12.2 树与最小支撑树，独立画 P18 例</td></tr>
+    <tr><td class="t">13:30–15:30</td><td>Dijkstra（12.3-1 + 课堂 P10–20 例）</td><td class="t">15:30–17:30</td><td>最大流（12.4 + 课堂 P24–46 标号法）</td></tr>
+    <tr><td class="t">19:00–20:30</td><td>对策论 P25–28：写 LP1/LP2，换矩阵再写一次</td><td class="t">20:30–21:30</td><td>Floyd/Ford 各看一个例子；默写算法步骤</td></tr>
+  </table>
+
+  
+
+  <h2>① 图的基本概念（填空/选择就考这些） <span class="en">12.1 P1–20</span></h2>
+  
+  <div class="grid2">
+    <div class="box" style="margin:0">
+      <div class="small"><b>顶点次数</b> d(v)：以 v 为端点的边数，<b>环算 2 次</b>；悬挂点 d=1，孤立点 d=0。<br>
+      <b>握手定理：</b>Σ d(v) = 2q（q 为边数）；奇点个数必为偶数。<br>
+      <b>完全图 K<sub>n</sub></b>：任意两点恰一条边，边数 n(n−1)/2；n 个顶点简单图 d(v) ≤ n−1。<br>
+      <b>二分图</b>（|V<sub>1</sub>|=p，|V<sub>2</sub>|=q）：边只在两组之间，最多 p·q 条边。</div>
+    </div>
+    <div class="box green" style="margin:0">
+      <div class="small"><b>链/圈：</b>点边交错序列；初等链无重复点；简单链无重复边；圈是起点=终点的链；初等圈除起点终点外无重复点。<br>
+      <b>连通图</b>：任意两顶点间有链；<b>支撑子图</b>：顶点集不变、边取子集；<b>支撑树</b>：支撑子图且为树。<br>
+      <b>数边小结论：</b>8 阶完全图 C(8,2)=28；11 个顶点的树有 10 条边，度数和=20。</div>
+    </div>
+  </div>
+
+  
+
+  <h2>② 三种矩阵：行、列分别代表什么 <span class="en">12.1 P16–26</span></h2>
+  
+  <table class="corr">
+    <tr><th style="width:13%">矩阵</th><th style="width:15%">阶数</th><th>填写规则</th><th style="width:28%">一眼检查</th></tr>
+    <tr><td><b>邻接矩阵 A</b></td><td>|V|×|V|</td><td class="l">行、列都是顶点。无向图：v<sub>i</sub> 与 v<sub>j</sub> 相邻填 1，否则 0；有向图：弧 v<sub>i</sub>→v<sub>j</sub> 填 1，否则 0。</td><td class="l">无向：对称，对角 0；行和=度。<br>有向：行和=出度，列和=入度。</td></tr>
+    <tr><td><b>关联矩阵 B</b></td><td>|V|×|E|</td><td class="l">行=顶点，列=边/弧。<br>无向：顶点是边的端点填 1，否则 0（每列两个 1）。<br>有向：弧尾（起点）填 +1，弧头（终点）填 −1，无关 0（每列一正一负）。</td><td class="l">列一定要按题目给的边顺序排。</td></tr>
+    <tr><td><b>权矩阵 C</b></td><td>|V|×|V|</td><td class="l">行、列都是顶点。无向：对角 0；有边填权；无边填 ∞；矩阵对称。<br>有向：行=起点、列=终点；有弧 v<sub>i</sub>→v<sub>j</sub> 填弧权 w<sub>ij</sub>；无弧 ∞；对角 0。</td><td class="l">无向权矩阵必对称；∞ 表示不相邻/无弧。</td></tr>
+  </table>
+
+  
+
+  <h2>③ 树与最小支撑树 <span class="en">12.2 P1–18</span></h2>
+  
+  <div class="grid2">
+    <div>
+      <div class="small"><b>树 = 无圈连通图。</b>p 个顶点、q 条边满足 <b>q = p−1</b>；任意两点间恰有一条链；删任一边不连通；不相邻两点间加一边恰得一个圈；p≥2 的树至少 2 个悬挂点。连通图 ⇔ 有支撑树。</div>
+      <div class="box" style="margin-top:3px">
+        <div class="small"><b>求最小支撑树（MST）：</b></div>
+        <ul class="small" style="margin:1px 0 0;padding-left:14px">
+          <li><b>破圈法：</b>任取一个圈，删掉圈中<b>权最大</b>的一条边；重复到无圈。</li>
+          <li><b>避圈法（Kruskal）：</b>所有边按权从小到大排；依次取边，只要不构成圈就留下；选够 p−1 条止。</li>
+        </ul>
+      </div>
+    </div>
+    <div class="box green" style="margin:0">
+      <div class="small"><b>答题格式：</b>画出原图 → 标出被删的边/被选的边 → 写出最小树边集与总权。<br>
+      <b>易错：</b>最小树不是“权最小的 p−1 条边”直接拼，必须<b>无圈且连通</b>；权相同的边任取一种 MST 即可。</div>
+      <div class="tiny gray" style="margin-top:2px">自测：12.2 P18 自己画一遍，再对照答案。</div>
+    </div>
+  </div>
+
+  
+
+  <h2>④ 最短路：Dijkstra 标号法（必考计算） <span class="en">12.3-1 + 课堂 P10–20</span></h2>
+  
+  <div class="grid2">
+    <div>
+      <ol class="small" style="margin:1px 0;padding-left:15px">
+        <li>起点 v<sub>s</sub>：P(v<sub>s</sub>)=0，其余 T(v<sub>j</sub>)=∞；S={v<sub>s</sub>}。</li>
+        <li>在未永久标号中选 T 最小者 v<sub>k</sub>，改为永久 P(v<sub>k</sub>)，加入 S。</li>
+        <li><b>松弛</b>：从 v<sub>k</sub> 出发的每条弧 (v<sub>k</sub>,v<sub>j</sub>)，若 T(v<sub>j</sub>) &gt; P(v<sub>k</sub>)+w<sub>kj</sub>，则更新 T(v<sub>j</sub>)=P(v<sub>k</sub>)+w<sub>kj</sub>，并记前驱 λ(v<sub>j</sub>)=k。</li>
+        <li>直到所有顶点永久标号或剩余 T 全为 ∞；由终点沿 λ 反向追踪得最短路。</li>
+      </ol>
+    </div>
+    <div class="box warn" style="margin:0">
+      <div class="small"><b>适用：</b>边权 w<sub>ij</sub> ≥ 0，单源到其余各点。<br>
+      <b>答题表模板：</b>行写迭代轮次，列写各顶点 T/P 标号和前驱 λ；每轮把“转正”的顶点圈出来。<br>
+      <b>记住：</b>永久标号一旦确定不再改；答案写“路径 + 路长”。<br>
+      <b>F/F 算法：</b>Ford 单源可含负权；Floyd 多源（所有点对），递推 D<sup>(k)</sup><sub>ij</sub>=min{D<sup>(k−1)</sup><sub>ij</sub>, D<sup>(k−1)</sup><sub>ik</sub>+D<sup>(k−1)</sup><sub>kj</sub>}。各看一个例子即可，优先级最低。</div>
+    </div>
+  </div>
+
+  
+
+
+  
+</article><article class="sheet">
+  
+
+  <h2>⑤ 最大流：可行流 → 增广链 → 标号法 <span class="en">12.4 + 课堂 P24–46</span></h2>
+  
+  <div class="grid2">
+    <div class="box" style="margin:0">
+      <div class="small"><b>可行流三条件：</b>① 容量限制 0 ≤ f<sub>ij</sub> ≤ c<sub>ij</sub>；② 中间点守恒 Σf<sub>入</sub>=Σf<sub>出</sub>；③ 流量 v(f)=源点净流出=汇点净流入。</div>
+      <div class="small" style="margin-top:2px"><b>增广链：</b>从源到汇的链（可逆向走弧）：<br>
+      · 正向弧：与链同向且 f<sub>ij</sub> &lt; c<sub>ij</sub>（还能加）<br>
+      · 反向弧：与链反向且 f<sub>ji</sub> &gt; 0（还能减）<br>
+      <b>调整量</b> θ = min{正向弧(c−f)，反向弧 f}；正向加 θ，反向减 θ，流量增加 θ。</div>
+      <div class="fbox small"><b>最大流定理：</b>可行流 f 是最大流 ⇔ 不存在增广链。且 <b>最大流量 = 最小截量</b>。</div>
+    </div>
+    <div class="box green" style="margin:0">
+      <div class="small"><b>标号法步骤：</b></div>
+      <ol class="small" style="margin:1px 0;padding-left:15px">
+        <li>从零流开始（或题给初始可行流）。给源 s 标号 (0,+∞)。</li>
+        <li>取已标未查点 v<sub>i</sub>：<br>· 若弧 (v<sub>i</sub>,v<sub>j</sub>) 且 f<sub>ij</sub>&lt;c<sub>ij</sub>：v<sub>j</sub> 标 (v<sub>i</sub>⁺, min{l(v<sub>i</sub>), c<sub>ij</sub>−f<sub>ij</sub>})；<br>· 若弧 (v<sub>j</sub>,v<sub>i</sub>) 且 f<sub>ji</sub>&gt;0：v<sub>j</sub> 标 (v<sub>i</sub>⁻, min{l(v<sub>i</sub>), f<sub>ji</sub>})。</li>
+        <li>若汇 t 被标号：沿标号反向追踪得增广链，θ=l(t)，调整流量，擦掉标号，回第 2 步。</li>
+        <li>若 t 不能被标号：当前流即最大流。已标号点集=V<sub>s</sub>，未标号=V<sub>t</sub>；割集为 V<sub>s</sub>→V<sub>t</sub> 的弧，截量=最大流量。</li>
+      </ol>
+      <div class="tiny red" style="margin-top:2px">截量只加 V<sub>s</sub>→V<sub>t</sub> 的正向弧容量，不要把反向弧减掉。</div>
+    </div>
+  </div>
+
+  
+
+  <h2>⑥ 对策论：矩阵对策的线性规划解法 <span class="en">20261208 对策论 P25–P28</span></h2>
+  
+  <div class="grid2">
+    <div>
+      <div class="small"><b>模型：</b>局中人Ⅰ选行、Ⅱ选列，赢得矩阵 A=(a<sub>ij</sub>)。混合策略 x=(x<sub>1</sub>,…,x<sub>m</sub>)<sup>T</sup>，y=(y<sub>1</sub>,…,y<sub>n</sub>)<sup>T</sup>，分量 ≥0、和为 1。</div>
+      <ol class="small" style="margin:2px 0;padding-left:15px">
+        <li><b>先平移：</b>若 A 有负分量或 0，取 A′=A+kJ，使所有元素 &gt;0；值变为 v′=v+k，最优策略不变。</li>
+        <li><b>写 LP1（Ⅰ，min）：</b><br>min z = Σ<sub>i</sub>x<sub>i</sub>′，s.t. A′<sup>T</sup>x′ ≥ 1，x′≥0。</li>
+        <li><b>写 LP2（Ⅱ，max）：</b><br>max w = Σ<sub>j</sub>y<sub>j</sub>′，s.t. A′y′ ≤ 1，y′≥0。</li>
+        <li><b>还原：</b>z*=w*=1/v′；v′=1/z*，原值 v=v′−k；<br>x*=v′x′*，y*=v′y′*。</li>
+      </ol>
+      <div class="tiny gray">两个 LP 互为对偶；只要写出 LP1、LP2 就有过程分。</div>
+    </div>
+    <div class="box green" style="margin:0">
+      <div class="small" style="font-weight:700;color:#1f4e79">课件例 P28：A=[[0,−1,0],[−1,0,1],[2,1,−1]]</div>
+      <div class="formula tiny" style="line-height:1.55">取 k=1，A′=A+J=[[1,0,1],[0,1,2],[3,2,0]]<br>
+      <b>LP1：</b>min z=x<sub>1</sub>′+x<sub>2</sub>′+x<sub>3</sub>′<br>
+      s.t. x<sub>1</sub>′+3x<sub>3</sub>′≥1；x<sub>2</sub>′+2x<sub>3</sub>′≥1；x<sub>1</sub>′+2x<sub>2</sub>′≥1；x′≥0<br>
+      <b>LP2：</b>max w=y<sub>1</sub>′+y<sub>2</sub>′+y<sub>3</sub>′<br>
+      s.t. y<sub>1</sub>′+y<sub>3</sub>′≤1；y<sub>2</sub>′+2y<sub>3</sub>′≤1；3y<sub>1</sub>′+2y<sub>2</sub>′≤1；y′≥0</div>
+      <div class="small" style="margin-top:2px">答案：w*=z*=5/6，y′*=(1/3,0,1/2)，x′*=(0,1/2,1/3)；v′=6/5，<b>v<sub>G</sub>=1/5</b>；x*=(0,3/5,2/5)，y*=(2/5,0,3/5)。</div>
+    </div>
+  </div>
+
+  
+
+  <div class="concl">
+    <div><b>纯策略鞍点：</b>max<sub>i</sub>min<sub>j</sub>a<sub>ij</sub> = min<sub>j</sub>max<sub>i</sub>a<sub>ij</sub> = V<sub>G</sub></div>
+    <div><b>2×2 备用：</b>x<sub>1</sub>*=(d−c)/(a+d−b−c)，y<sub>1</sub>*=(d−b)/(a+d−b−c)，V=(ad−bc)/(a+d−b−c)</div>
+    <div><b>不考：</b>优超、图解（割线）法、208 页迭代法、纯理论证明</div>
+  </div>
+
+  
+
+  <h2>⑦ 今晚过关自测</h2>
+  
+  <div class="grid2">
+    <div class="box" style="margin:0;padding:4px 8px">
+      <div class="small"><b>必须闭卷做：</b><br>① 给一个图，写邻接矩阵、关联矩阵、权矩阵；<br>② 用破圈法/避圈法画最小支撑树；<br>③ Dijkstra 列表算到所有顶点；<br>④ 最大流标号法算到 t 不可标号，并写最小割；<br>⑤ 对策论 P28 例重写 LP1/LP2 并还原 x*,y*,v。</div>
+    </div>
+    <div class="box green" style="margin:0;padding:4px 8px">
+      <div class="small"><b>默写检查：</b>邻接/关联/权矩阵规则；Kruskal 步骤；Dijkstra 松弛条件；标号法正反向标号公式；对策 LP 的 ≥/≤ 方向。<br>
+      <b>今日过关：</b>五种题型各能独立做一题，矩阵不写反、方向不混。</div>
+      <div class="tiny red" style="margin-top:2px">提醒：Dijkstra 不能有负权；最大流截量只加正向弧；写对偶 LP 时 A′<sup>T</sup> 的转置别丢。</div>
+    </div>
+  </div>
+
+  
+
+
+  
+</article>
+</section>
+<section class="dayview" id="wed" aria-label="周三 动态规划 + 决策论">
+  <div class="dayhero" data-num="03">
+    <div class="hero-kicker">周三 · 12.23</div>
+    <h1>周三 · 动态规划 + 决策论</h1>
+    <p class="hero-sub">DP 五类母题 → 不确定型五准则 → EMV/EOL → 贝叶斯</p>
+    <div class="hero-tags"><span class="chip">第八章</span><span class="chip">决策论</span><span class="chip">预计 9 小时</span></div>
+    <button class="checkin" type="button" data-day="wed">✓ 标记今日完成</button>
+    <div class="toc" data-day="wed" aria-label="本日目录"></div>
+  </div>
+  <article class="sheet">
+  
+  <div class="strip"><b>今天主线：</b>DP 只认“状态 + 递推 + 反追踪”，五类题各吃透一道；晚上决策论只做五准则、EMV/EOL、贝叶斯。生产存储、逆推理论、决策树、效用、层次分析全部不看。</div>
+  
+  <table class="plan">
+    <tr><td class="t">08:30–10:00</td><td>DP 基本概念（P4–12）+ 最短路 DP（P13–28）</td><td class="t">10:00–11:30</td><td>资源分配（6 箱 4 店，P4–20）</td></tr>
+    <tr><td class="t">13:30–15:30</td><td>机器负荷分配（线上 11 页）+ 背包问题（线上 12 页）</td><td class="t">15:30–17:30</td><td>用 DP 解静态规划两例（P3–16）</td></tr>
+    <tr><td class="t">19:00–22:00</td><td>决策论：五准则 + EMV/EOL + 贝叶斯后验；闭卷重做</td><td class="t">收尾 30 分钟</td><td>默写递推方程和五准则公式</td></tr>
+  </table>
+
+  
+
+  <h2>① 动态规划：五要素 + 一个递推 <span class="en">第八章 基本概念</span></h2>
+  
+  <div class="grid2">
+    <div class="box" style="margin:0">
+      <div class="small"><b>五要素：</b>阶段 k / 阶段变量；状态 s<sub>k</sub>（无后效性）；决策 d<sub>k</sub>(s<sub>k</sub>)∈D<sub>k</sub>(s<sub>k</sub>)；状态转移 s<sub>k+1</sub>=T<sub>k</sub>(s<sub>k</sub>,d<sub>k</sub>)；阶段指标 v<sub>k</sub>(s<sub>k</sub>,d<sub>k</sub>)。</div>
+      <div class="small" style="margin-top:2px"><b>指标函数：</b>最优值函数 f<sub>k</sub>(s<sub>k</sub>)=opt Σ v<sub>k</sub>；要求可分离、满足递推。</div>
+      <div class="fbox formula small" style="margin-top:3px;line-height:1.6">
+        <b>逆推（n 阶段，max）：</b><br>
+        f<sub>n+1</sub>(s<sub>n+1</sub>) = 0（乘积指标则为 1）<br>
+        f<sub>k</sub>(s<sub>k</sub>) = max<sub>d<sub>k</sub>∈D<sub>k</sub></sub>{ v<sub>k</sub>(s<sub>k</sub>,d<sub>k</sub>) + f<sub>k+1</sub>(s<sub>k+1</sub>) }<br>
+        s<sub>k+1</sub> = T<sub>k</sub>(s<sub>k</sub>,d<sub>k</sub>)，k = n, n−1, …, 1；min 时 max 改 min。
+      </div>
+    </div>
+    <div class="box green" style="margin:0">
+      <div class="small"><b>最优性原理：</b>全过程最优策略的任意后部子策略，对剩余过程也必最优。</div>
+      <div class="small" style="margin-top:2px"><b>顺推：</b>从前往后算，f<sub>0</sub>(s<sub>1</sub>)=0；f<sub>k</sub>(s<sub>k+1</sub>)=opt{v<sub>k</sub>+f<sub>k−1</sub>(s<sub>k</sub>)}，其中 s<sub>k</sub>=T(s<sub>k+1</sub>,d<sub>k</sub>)。背包常用顺推。</div>
+      <div class="small" style="margin-top:2px"><b>建模 6 步：</b>① 划分阶段；② 选状态（无后效性）；③ 选决策及允许集合；④ 写状态转移；⑤ 写阶段指标与指标函数；⑥ 写最优值函数、递推方程和边界条件。</div>
+      <div class="tiny red" style="margin-top:2px">答案必须“反追踪”：从 f<sub>1</sub>(s<sub>1</sub>) 的最优决策 d<sub>1</sub>* 开始，逐个回代 s<sub>k+1</sub>，写出完整最优方案。</div>
+    </div>
+  </div>
+
+  
+
+  <h2>② 类型 1：最短路（DP 逆推） <span class="en">基本概念 P13–28</span></h2>
+  
+  <div class="grid2">
+    <div>
+      <div class="formula small">f<sub>k</sub>(s<sub>k</sub>) = min<sub>u</sub>{ w(s<sub>k</sub>,u) + f<sub>k+1</sub>(u) }，边界 f<sub>终点</sub>=0。</div>
+      <div class="small" style="margin-top:2px">从终点向起点逐层算：每层把“经过哪个下一层顶点”和“最小费用”写在顶点旁；最后从起点顺着最优决策写到终点。</div>
+    </div>
+    <div class="box" style="margin:0">
+      <div class="small"><b>课件例结论：</b>最优路径 <b>A → B<sub>3</sub> → C<sub>2</sub> → D<sub>2</sub> → E</b>，最短路长 <b>12</b>。<br>
+      <span class="gray">自己按层算一遍：E 层 f=0 → D 层 → C 层 → B 层 → A 层。</span></div>
+    </div>
+  </div>
+
+  
+
+  <h2>③ 类型 2：资源分配（离散、逆推） <span class="en">6 箱货分 4 店</span></h2>
+  
+  <div class="grid2">
+    <div class="box" style="margin:0">
+      <div class="small"><b>设：</b>s<sub>k</sub> = 分给第 k 至第 n 种的资源量，s<sub>1</sub>=a；决策 d<sub>k</sub> = 分给第 k 种的量，0≤d<sub>k</sub>≤s<sub>k</sub>；s<sub>k+1</sub>=s<sub>k</sub>−d<sub>k</sub>；v<sub>k</sub>=g<sub>k</sub>(d<sub>k</sub>)。</div>
+      <div class="fbox formula small" style="margin-top:3px;line-height:1.6">
+        f<sub>n+1</sub>(s<sub>n+1</sub>)=0<br>
+        f<sub>k</sub>(s<sub>k</sub>) = max<sub>0≤d≤s<sub>k</sub></sub>{ g<sub>k</sub>(d) + f<sub>k+1</sub>(s<sub>k</sub>−d) }<br>
+        k = n, n−1, …, 1
+      </div>
+    </div>
+    <div class="box green" style="margin:0">
+      <div class="small"><b>6 箱 4 店课件例（g 表见课件 P4）：</b><br>
+      k=4：f<sub>4</sub>(0…6)=0,4,5,6,6,6,6<br>
+      k=3：f<sub>3</sub>(0…6)=0,4,7,9,11,12,13<br>
+      k=2：f<sub>2</sub>(0…6)=0,4,7,9,11,13,15<br>
+      k=1：<b>f<sub>1</sub>(6)=17</b>，d<sub>1</sub>*=1 或 2<br>
+      <b>最优分配（店①②③④）：</b>(1,1,3,1)、(1,2,2,1)、(1,3,1,1)、(2,0,3,1)、(2,1,2,1)、(2,2,1,1)，最大总利润 <b>17</b>。</div>
+    </div>
+  </div>
+
+  
+
+  <h2>④ 类型 3：机器负荷分配（连续、逆推） <span class="en">线上课件 11 页</span></h2>
+  
+  <div class="grid2">
+    <div>
+      <div class="small"><b>符号：</b>s<sub>k</sub>=第 k 年初完好机器数；决策 d<sub>k</sub>=投入高负荷的机器数（0≤d<sub>k</sub>≤s<sub>k</sub>），其余 s<sub>k</sub>−d<sub>k</sub> 投入低负荷。</div>
+      <div class="fbox formula small" style="margin-top:3px;line-height:1.65">
+        产量：v<sub>k</sub>=8d<sub>k</sub>+5(s<sub>k</sub>−d<sub>k</sub>)=5s<sub>k</sub>+3d<sub>k</sub><br>
+        状态转移：s<sub>k+1</sub>=0.7d<sub>k</sub>+0.9(s<sub>k</sub>−d<sub>k</sub>)=0.9s<sub>k</sub>−0.2d<sub>k</sub><br>
+        f<sub>6</sub>(s<sub>6</sub>)=0<br>
+        f<sub>k</sub>(s<sub>k</sub>)=max<sub>0≤d≤s<sub>k</sub></sub>{ 5s<sub>k</sub>+3d + f<sub>k+1</sub>(0.9s<sub>k</sub>−0.2d) }
+      </div>
+      <div class="small">每一步是 d<sub>k</sub> 的一次函数，看斜率正负直接取端点 d=0 或 d=s<sub>k</sub>。</div>
+    </div>
+    <div class="box green" style="margin:0">
+      <div class="small"><b>逆推结果：</b><br>
+      f<sub>5</sub>=8s<sub>5</sub>（d<sub>5</sub>*=s<sub>5</sub>）<br>
+      f<sub>4</sub>=13.6s<sub>4</sub>（d<sub>4</sub>*=s<sub>4</sub>）<br>
+      f<sub>3</sub>=17.52s<sub>3</sub>（d<sub>3</sub>*=s<sub>3</sub>）<br>
+      f<sub>2</sub>=20.768s<sub>2</sub>（d<sub>2</sub>*=0）<br>
+      f<sub>1</sub>=23.6912s<sub>1</sub>（d<sub>1</sub>*=0）<br>
+      s<sub>1</sub>=1000 ⇒ <b>f<sub>1</sub>=23691.2</b>；最优策略：<b>前两年全低负荷，后三年全高负荷</b>。</div>
+      <div class="tiny red" style="margin-top:2px">课件印 23684，按递推式精确算为 23691.2；考试写清递推式和策略，数值按公式从头算。</div>
+    </div>
+  </div>
+
+  
+
+  <h2>⑤ 类型 4：背包问题（离散、顺推） <span class="en">线上课件 12 页</span></h2>
+  
+  <div class="grid2">
+    <div>
+      <div class="small"><b>模型：</b>max f=Σc<sub>i</sub>x<sub>i</sub>，s.t. Σw<sub>i</sub>x<sub>i</sub>≤a，x<sub>i</sub>≥0 整数。<br>
+      <b>状态</b> w = 前 k 种物品占用/可用重量（容量上限）；<b>决策</b> x<sub>k</sub>=装入第 k 种的件数，0≤x<sub>k</sub>≤⌊w/w<sub>k</sub>⌋；转移 w−w<sub>k</sub>x<sub>k</sub>。</div>
+      <div class="fbox formula small" style="margin-top:3px;line-height:1.6">
+        f<sub>0</sub>(w)=0<br>
+        f<sub>k</sub>(w) = max<sub>x<sub>k</sub></sub>{ c<sub>k</sub>x<sub>k</sub> + f<sub>k−1</sub>(w−w<sub>k</sub>x<sub>k</sub>) }
+      </div>
+    </div>
+    <div class="box green" style="margin:0">
+      <div class="small"><b>课件例：</b>max f=4x<sub>1</sub>+5x<sub>2</sub>+6x<sub>3</sub>，s.t. 3x<sub>1</sub>+4x<sub>2</sub>+5x<sub>3</sub>≤10，x<sub>i</sub> 非负整数。<br>
+      f<sub>1</sub>(w)=4⌊w/3⌋；f<sub>2</sub>(10)=13，f<sub>2</sub>(5)=5，f<sub>2</sub>(0)=0；<br>
+      f<sub>3</sub>(10)=max{0+13, 6+5, 12+0}=<b>13</b>，x<sub>3</sub>=0<br>
+      <b>最优：x<sub>1</sub>*=2，x<sub>2</sub>*=1，x<sub>3</sub>*=0，最大值 13。</b></div>
+    </div>
+  </div>
+
+  
+
+  <h2>⑥ 类型 5：用 DP 求解静态规划 <span class="en">P3–P16 两例</span></h2>
+  
+  <div class="grid2">
+    <div class="box" style="margin:0">
+      <div class="small" style="font-weight:700;color:#1f4e79">例 1：max z=x<sub>1</sub>x<sub>2</sub><sup>2</sup>x<sub>3</sub>，s.t. x<sub>1</sub>+x<sub>2</sub>+x<sub>3</sub>=c，x<sub>i</sub>≥0</div>
+      <div class="small">按变量个数分成 3 阶段，状态为剩余资源 s<sub>k</sub>：<br>
+      k=3：f<sub>3</sub>(s<sub>3</sub>)=s<sub>3</sub>，x<sub>3</sub>*=s<sub>3</sub>；<br>
+      k=2：f<sub>2</sub>(s<sub>2</sub>)=max x<sub>2</sub><sup>2</sup>(s<sub>2</sub>−x<sub>2</sub>) ⇒ x<sub>2</sub>*=2s<sub>2</sub>/3，f<sub>2</sub>=4s<sub>2</sub><sup>3</sup>/27；<br>
+      k=1：f<sub>1</sub>(s<sub>1</sub>)=max x<sub>1</sub>·4/27(s<sub>1</sub>−x<sub>1</sub>)<sup>3</sup> ⇒ x<sub>1</sub>*=s<sub>1</sub>/4，<b>max z=c<sup>4</sup>/64</b>；<br>
+      反追踪：<b>x<sub>1</sub>*=c/4，x<sub>2</sub>*=c/2，x<sub>3</sub>*=c/4</b>。</div>
+    </div>
+    <div class="box green" style="margin:0">
+      <div class="small" style="font-weight:700;color:#1f4e79">例 2：max z=4x<sub>1</sub><sup>2</sup>−x<sub>2</sub><sup>2</sup>+2x<sub>3</sub><sup>2</sup>+12，s.t. 3x<sub>1</sub>+2x<sub>2</sub>+x<sub>3</sub>≤9，x<sub>i</sub>≥0</div>
+      <div class="small">令 s<sub>1</sub>=3x<sub>1</sub>，s<sub>2</sub>=s<sub>1</sub>+2x<sub>2</sub>，s<sub>3</sub>=s<sub>2</sub>+x<sub>3</sub>≤9；按 3 个变量依次逆推，端点比较得<br>
+      <b>x<sub>1</sub>*=0，x<sub>2</sub>*=0，x<sub>3</sub>*=9，max z=174。</b></div>
+      <div class="tiny gray" style="margin-top:2px">思路：把“静态的多变量分配”看成“按变量分阶段”的多阶段决策，状态记已用/剩余资源。</div>
+    </div>
+  </div>
+
+  
+
+  <div class="strip" style="margin-top:5px">
+    <b>DP 五类题统一检查：</b>① 状态含义写清楚；② 转移方程不漏 s<sub>k+1</sub>；③ 边界 f<sub>n+1</sub>=0；④ 每阶段最优决策记录 d<sub>k</sub>*；⑤ 最后从 k=1 反追踪回完整方案。
+  </div>
+
+  
+
+
+  
+</article><article class="sheet">
+  
+
+  <h2>⑦ 不确定型决策：同一张收益矩阵，五个准则 <span class="en">10.3 P3–P10</span></h2>
+  
+  <div class="grid2">
+    <div>
+      <div class="small">收益矩阵 a<sub>ij</sub>：行=方案 d<sub>i</sub>，列=自然状态 s<sub>j</sub>。<b>不知道概率</b>，按主观态度选。</div>
+      <table class="corr">
+        <tr><th>准则</th><th>公式/做法</th><th>本例选择</th></tr>
+        <tr><td class="l"><b>乐观</b>（大中取大）</td><td class="l">max<sub>i</sub> max<sub>j</sub> a<sub>ij</sub></td><td>生产 40 件（200）</td></tr>
+        <tr><td class="l"><b>悲观</b>（小中取大）</td><td class="l">每行取 min，再 max</td><td>生产 0 件（0）</td></tr>
+        <tr><td class="l"><b>等可能</b></td><td class="l">max<sub>i</sub> (1/n)Σ<sub>j</sub>a<sub>ij</sub>（行平均）</td><td>生产 40 件（80）</td></tr>
+        <tr><td class="l"><b>乐观系数</b>（折中）</td><td class="l">H<sub>i</sub>=α max<sub>j</sub>a<sub>ij</sub>+(1−α)min<sub>j</sub>a<sub>ij</sub>，取 max H<sub>i</sub></td><td>α=1/3 时选 40 件（40）</td></tr>
+        <tr><td class="l"><b>最小机会损失</b>（后悔值）</td><td class="l">后悔 r<sub>ij</sub>=该列最大−a<sub>ij</sub>；每行取 max r<sub>ij</sub>，再取 min</td><td>生产 40 件（最大后悔 40）</td></tr>
+      </table>
+    </div>
+    <div>
+      <div class="small" style="font-weight:700;color:#1f4e79">课件生产例（成本 30、售价 35、剩货每件损 1）</div>
+      <table class="corr">
+        <tr><th>产量\需求</th><th>0</th><th>10</th><th>20</th><th>30</th><th>40</th><th>行最小</th><th>行最大</th><th>行平均</th></tr>
+        <tr><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+        <tr><td>10</td><td>−10</td><td>50</td><td>50</td><td>50</td><td>50</td><td>−10</td><td>50</td><td>38</td></tr>
+        <tr><td>20</td><td>−20</td><td>40</td><td>100</td><td>100</td><td>100</td><td>−20</td><td>100</td><td>64</td></tr>
+        <tr><td>30</td><td>−30</td><td>30</td><td>90</td><td>150</td><td>150</td><td>−30</td><td>150</td><td>78</td></tr>
+        <tr><td>40</td><td>−40</td><td>20</td><td>80</td><td>140</td><td>200</td><td>−40</td><td>200</td><td>80</td></tr>
+      </table>
+      <div class="tiny" style="margin-top:2px"><b>各方案最大后悔：</b>产 0→200，产 10→150，产 20→100，产 30→50，产 40→<b>40</b>；取最小 = <b>40 → 生产 40 件</b>。</div>
+      <div class="tiny gray" style="margin-top:1px">收益算法：售出量×5 − 未售出量×1；如产 40、需求 30：30×5−10×1=140。</div>
+    </div>
+  </div>
+
+  
+
+  <h2>⑧ 风险型决策：EMV、EOL、最大可能、贝叶斯 <span class="en">10.4 / 决策论-风险型</span></h2>
+  
+  <div class="grid2">
+    <div class="box" style="margin:0">
+      <div class="small" style="font-weight:700;color:#1f4e79">EMV 与 EOL（上例，p=(0.1,0.2,0.4,0.2,0.1)）</div>
+      <table class="corr">
+        <tr><th>产量</th><th>0</th><th>10</th><th>20</th><th>30</th><th>40</th></tr>
+        <tr><td><b>EMV</b></td><td>0</td><td>44</td><td>76</td><td><b>84</b></td><td>80</td></tr>
+        <tr><td><b>EOL</b></td><td>100</td><td>56</td><td>24</td><td><b>16</b></td><td>20</td></tr>
+      </table>
+      <div class="small" style="margin-top:2px"><b>EMV：</b>E<sub>i</sub>=Σ p<sub>j</sub>a<sub>ij</sub>，取 max；<b>EOL：</b>先求后悔矩阵 l<sub>ij</sub>=列最大−a<sub>ij</sub>，EOL<sub>i</sub>=Σ p<sub>j</sub>l<sub>ij</sub>，取 min。两者决策一致：<b>生产 30 件，EMV=84 元，EOL=16</b>。<br>
+      <b>最大可能准则：</b>取概率最大的状态（本例需求 30 概率 0.4），在该列选收益最大 → 产 30 件。</div>
+    </div>
+    <div class="box green" style="margin:0">
+      <div class="small" style="font-weight:700;color:#1f4e79">贝叶斯后验概率（课件例）</div>
+      <div class="formula small" style="line-height:1.55">
+        P(B<sub>i</sub>|A) = P(B<sub>i</sub>)P(A|B<sub>i</sub>) / Σ<sub>k</sub>P(B<sub>k</sub>)P(A|B<sub>k</sub>)
+      </div>
+      <div class="small" style="margin-top:2px">先验 P(B)=(0.4,0.5,0.1)，利润 (10,2,−5) 万元；调查结果 A<sub>2</sub> 的似然 (0.3,0.625,0.3)。<br>
+      分母 = 0.4×0.3 + 0.5×0.625 + 0.1×0.3 = 0.4625。<br>
+      后验 ≈ (0.26, 0.68, 0.06)；<br>
+      后验期望 = 10×0.2595 + 2×0.6757 − 5×0.0649 ≈ <b>3.62 万元</b>（先验期望 4.5 万元）。</div>
+      <div class="tiny gray">步骤：列全概率分母 → 每个状态算分子 → 归一化 → 用后验概率重算期望。</div>
+    </div>
+  </div>
+
+  
+
+  <h2>⑨ 今晚过关自测</h2>
+  
+  <div class="grid2">
+    <div class="box" style="margin:0;padding:4px 8px">
+      <div class="small"><b>DP 五类各做一题：</b>最短路、资源分配（6 箱 4 店）、机器负荷（五年 1000 台）、背包（容量 10）、静态规划（例 1 + 例 2）。每题都要写出递推方程并反追踪。</div>
+      <div class="small" style="margin-top:2px"><b>决策：</b>默写五准则公式；EMV/EOL 各算一次；贝叶斯例独立算一次。</div>
+    </div>
+    <div class="box green" style="margin:0;padding:4px 8px">
+      <div class="small"><b>不考/不看：</b>生产存储问题、逆推顺推理论证明、课后题（仅第 1 题在范围）、决策树、灵敏度分析、效用函数、多目标、层次分析法。</div>
+      <div class="tiny red" style="margin-top:2px">易错：后悔矩阵是“列最大值 − 该元素”，不是行；悲观是“行最小里取最大”；贝叶斯分母别忘乘先验。</div>
+    </div>
+  </div>
+
+  
+
+
+  
+</article>
+</section>
+<section class="dayview" id="thu" aria-label="周四 最优性条件 + 梯度法 + 罚函数 + 概念">
+  <div class="dayhero" data-num="04">
+    <div class="hero-kicker">周四 · 12.24</div>
+    <h1>周四 · 最优性条件 + 梯度法 + 罚函数 + 概念</h1>
+    <p class="hero-sub">KKT → 最速下降法 → 外点/内点 → 第2章概念 + 第4章凸规划</p>
+    <div class="hero-tags"><span class="chip">第3/6/7章</span><span class="chip">第2/4章</span><span class="chip">预计 9 小时</span></div>
+    <button class="checkin" type="button" data-day="thu">✓ 标记今日完成</button>
+    <div class="toc" data-day="thu" aria-label="本日目录"></div>
+  </div>
+  <article class="sheet">
+  
+  <div class="strip"><b>今天四块：</b>第3章 KKT → 第6章 梯度法 → 第7章 外点/内点 → 第2章概念 + 第4章凸规划。晚上 19:00–22:00 第一轮全真自测（每章 1 题，闭卷限时 2.5h）。</div>
+  
+  <table class="plan">
+    <tr><td class="t">08:30–10:30</td><td>第3章 P2–P16：看懂 P10 例，练 KKT 写点/乘子、二阶充分条件判局部最优</td><td class="t">10:30–12:00</td><td>第6章：迭代法概念 + P4–P5 最速下降法例</td></tr>
+    <tr><td class="t">13:30–15:30</td><td>第7章 P2–P9：P5 外点例、P8 内点例，各做 1 道课后题</td><td class="t">15:30–18:00</td><td>第2章概念默写 + 第4章凸集/凸函数/凸规划判断</td></tr>
+  </table>
+
+  
+
+  <h2>① 无约束最优性条件 <span class="en">第3章 P2–P8</span></h2>
+  
+  <div class="grid2">
+    <div class="box" style="margin:0">
+      <h3>一阶必要条件</h3>
+      <div class="small">f 可微，x* 为局部极小点 ⇒ <span class="formula">∇f(x*) = 0</span>（驻点/疑似最优点）。<br>
+      <b>只是必要条件</b>：求出驻点后还要用二阶条件判断。</div>
+      <h3 style="margin-top:4px">二阶充分条件</h3>
+      <div class="small">若 <span class="formula">∇f(x*)=0</span> 且 <span class="formula">∇²f(x*)</span> <b>正定</b>，则 x* 是严格局部极小点。<br>
+      二维判正定：一阶主子式 Δ<sub>1</sub>=f<sub>11</sub>&gt;0，二阶主子式 Δ<sub>2</sub>=f<sub>11</sub>f<sub>22</sub>−f<sub>12</sub><sup>2</sup>&gt;0。</div>
+      <div class="tiny gray" style="margin-top:2px">半正定/不定：二阶充分条件失效，需另判（或题目只要求“充分条件能判定”的情形）。</div>
+    </div>
+    <div class="box green" style="margin:0">
+      <h3>解题模板</h3>
+      <ol class="small" style="margin:0;padding-left:15px">
+        <li>求 ∇f(x)=0，解出所有驻点；</li>
+        <li>求 Hessian ∇²f(x)；</li>
+        <li>把每个驻点代入，判正定（主子式全 &gt;0）/半正定/不定；</li>
+        <li>正定 ⇒ 严格局部极小；不定 ⇒ 非极小；半正定 ⇒ 方法失效，按题设补充判断。</li>
+      </ol>
+    </div>
+  </div>
+
+  
+
+  <h2>② 等式约束：拉格朗日乘子法 <span class="en">第3章 P9–P12</span></h2>
+  
+  <div class="grid2">
+    <div>
+      <div class="small"><b>问题：</b>min f(x)，s.t. h<sub>j</sub>(x)=0，j=1…p。</div>
+      <div class="fbox formula small" style="line-height:1.65">
+        L(x,λ) = f(x) + Σ<sub>j</sub> λ<sub>j</sub> h<sub>j</sub>(x)<br>
+        <b>一阶必要：</b>∇<sub>x</sub>L = ∇f(x*) + Σ<sub>j</sub>λ<sub>j</sub>∇h<sub>j</sub>(x*) = 0；<br>
+        h<sub>j</sub>(x*) = 0（j=1…p）。
+      </div>
+      <div class="small"><b>二阶充分：</b>令 H<sub>L</sub>=∇²f(x*)+Σλ<sub>j</sub>∇²h<sub>j</sub>(x*)。若对任意 s≠0 且 ∇h<sub>j</sub>(x*)<sup>T</sup>s=0（所有 j），都有 <span class="formula">s<sup>T</sup>H<sub>L</sub>s &gt; 0</span>，则 x* 是严格局部极小点。</div>
+    </div>
+    <div class="box warn" style="margin:0">
+      <div class="small" style="font-weight:700;color:#1f4e79">课件例（第3章 P10）：min x<sub>1</sub><sup>2</sup>+x<sub>2</sub><sup>2</sup>，s.t. x<sub>1</sub>x<sub>2</sub>=8</div>
+      <div class="formula tiny" style="line-height:1.6">
+        L = x<sub>1</sub><sup>2</sup>+x<sub>2</sub><sup>2</sup> + λ(x<sub>1</sub>x<sub>2</sub>−8)<br>
+        ∂L/∂x<sub>1</sub>=2x<sub>1</sub>+λx<sub>2</sub>=0；∂L/∂x<sub>2</sub>=2x<sub>2</sub>+λx<sub>1</sub>=0<br>
+        ⇒ x<sub>1</sub>=x<sub>2</sub>=±√8，对应 λ*=−2。<br>
+        H<sub>L</sub>=[[2,λ],[λ,2]]=[[2,−2],[−2,2]]<br>
+        约束切向：∇h=(x<sub>2</sub>,x<sub>1</sub>) ⇒ s<sub>1</sub>+s<sub>2</sub>=0 ⇒ s=(t,−t)<br>
+        s<sup>T</sup>H<sub>L</sub>s = 8t<sup>2</sup> &gt; 0（t≠0）<br>
+        ⇒ x*=(√8,√8) 和 (−√8,−√8) 都是严格局部极小点。
+      </div>
+    </div>
+  </div>
+
+  
+
+  <h2>③ 不等式 / 一般约束：KKT 条件 <span class="en">第3章 P13–P16</span></h2>
+  
+  <div class="grid2">
+    <div class="box" style="margin:0">
+      <div class="small"><b>标准问题：</b>min f(x)，s.t. g<sub>i</sub>(x) ≤ 0 (i=1…m)，h<sub>j</sub>(x)=0 (j=1…p)。<br>
+      有效集 I(x*) = {i | g<sub>i</sub>(x*)=0}；正则性：有效约束的梯度线性无关。</div>
+      <div class="fbox formula small" style="line-height:1.65">
+        L = f(x) + Σ<sub>i</sub>λ<sub>i</sub>g<sub>i</sub>(x) + Σ<sub>j</sub>μ<sub>j</sub>h<sub>j</sub>(x)
+      </div>
+      <div class="small"><b>KKT 四条件：</b><br>
+      ① 驻点：∇f + Σλ<sub>i</sub>∇g<sub>i</sub> + Σμ<sub>j</sub>∇h<sub>j</sub> = 0<br>
+      ② 可行：g<sub>i</sub>(x) ≤ 0，h<sub>j</sub>(x) = 0<br>
+      ③ 乘子：λ<sub>i</sub> ≥ 0，μ<sub>j</sub> 自由（可正可负）<br>
+      ④ 互补松弛：λ<sub>i</sub>g<sub>i</sub>(x)=0（每个 i）</div>
+      <div class="tiny red" style="margin-top:2px">符号前提：约束写成 g<sub>i</sub>≤0 才有 λ≥0；若题目写 g<sub>i</sub>≥0，先移项变号。</div>
+    </div>
+    <div class="box green" style="margin:0">
+      <div class="small" style="font-weight:700;color:#1f4e79">求 K-T 点套路（必考步骤分）</div>
+      <ol class="small" style="margin:0;padding-left:15px">
+        <li>写 L；</li>
+        <li>求 ∇<sub>x</sub>L=0；</li>
+        <li>列原约束 g<sub>i</sub>≤0、h<sub>j</sub>=0；</li>
+        <li>列 λ<sub>i</sub>≥0 与 λ<sub>i</sub>g<sub>i</sub>=0；</li>
+        <li>分情况：对每个 g<sub>i</sub> 讨论“g<sub>i</sub>=0（有效）”或“λ<sub>i</sub>=0（无效）”；</li>
+        <li>解方程组，舍去不满足约束或 λ<sub>i</sub>≥0 的解；</li>
+        <li>写出所有 K-T 点及对应乘子 (x*,λ*,μ*)。</li>
+      </ol>
+      <div class="tiny gray" style="margin-top:2px">仅等式：去掉 g 项，只剩 μ（自由）；仅不等式：去掉 h 项。若题目问“是否局部最优”，KKT 只是候选，还要用充分条件或比较目标值。</div>
+    </div>
+  </div>
+
+  
+
+  <div class="box warn small" style="margin-top:4px">
+    <b>老师划的范围：</b>仿照书上有例题的题型，会写 K-T 点和乘子、会用二阶充分条件判局部最优；<b>不考</b>引理/定理证明、没有例题的一般约束长推导、难解的不等式组/方程组。
+  </div>
+
+  
+
+
+  
+</article><article class="sheet">
+  
+
+  <h2>④ 第6章 无约束规划：迭代法概念 + 最速下降法 <span class="en">最优化方法 P1–8 + 第6章 P1–7</span></h2>
+  
+  <div class="grid2">
+    <div class="box" style="margin:0">
+      <div class="small"><b>迭代格式：</b>x<sup>(k+1)</sup> = x<sup>(k)</sup> + λ<sub>k</sub>d<sub>k</sub>；d<sub>k</sub> 为搜索方向（下降方向），λ<sub>k</sub> 为步长因子。<br>
+      <b>收敛：</b>‖x<sup>(k)</sup>−x*‖→0；线性收敛（r=1, 0&lt;C&lt;1）；超线性（r=1, C=0）；二次收敛（r=2）。<br>
+      <b>停止准则：</b>‖∇f(x<sup>(k)</sup>)‖ ≤ ε，或 ‖x<sup>(k+1)</sup>−x<sup>(k)</sup>‖ ≤ ε，或 |f<sub>k+1</sub>−f<sub>k</sub>| ≤ ε。</div>
+      <h3 style="margin-top:4px">最速下降法（梯度法）</h3>
+      <ol class="small" style="margin:0;padding-left:15px">
+        <li>给定 x<sup>(0)</sup>、ε，k=0；</li>
+        <li>算 ∇f(x<sup>(k)</sup>)，若 ‖∇f‖ ≤ ε 停；否则 d<sub>k</sub>=−∇f(x<sup>(k)</sup>)；</li>
+        <li>精确线搜索：φ(λ)=f(x<sup>(k)</sup>+λd<sub>k</sub>)，令 φ′(λ)=∇f(x<sup>(k)</sup>+λd<sub>k</sub>)<sup>T</sup>d<sub>k</sub>=0，解出 λ<sub>k</sub>&gt;0；</li>
+        <li>更新 x<sup>(k+1)</sup>=x<sup>(k)</sup>+λ<sub>k</sub>d<sub>k</sub>，k←k+1，回第 2 步。</li>
+      </ol>
+      <div class="tiny gray">性质：相邻搜索方向正交 d<sub>k+1</sub><sup>T</sup>d<sub>k</sub>=0；全局收敛但线性收敛；狭长等高线会出现“锯齿”。</div>
+    </div>
+    <div class="box green" style="margin:0">
+      <div class="small" style="font-weight:700;color:#1f4e79">课件例：min f(x)=x<sub>1</sub><sup>2</sup>+3x<sub>2</sub><sup>2</sup>，x<sup>(0)</sup>=(2,1)<sup>T</sup>，ε=0.5</div>
+      <div class="formula tiny" style="line-height:1.55">∇f(x)=(2x<sub>1</sub>, 6x<sub>2</sub>)<sup>T</sup></div>
+      <div class="small" style="margin-top:2px">
+        k=0：∇f=(4,6)，d<sub>0</sub>=(−4,−6)，‖∇f‖=√52≈7.21；<br>
+        φ(λ)=(2−4λ)<sup>2</sup>+3(1−6λ)<sup>2</sup>；<br>
+        φ′(λ)=−52+248λ=0 ⇒ λ<sub>0</sub>=13/62；<br>
+        x<sup>(1)</sup>=(36/31, −8/31)≈(1.161, −0.258)。
+      </div>
+      <table class="corr" style="margin-top:3px">
+        <tr><th>k</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th></tr>
+        <tr><td>x<sub>1</sub></td><td>2</td><td>1.161</td><td>0.442</td><td>0.257</td><td>0.098</td></tr>
+        <tr><td>x<sub>2</sub></td><td>1</td><td>−0.258</td><td>0.221</td><td>−0.057</td><td>0.049</td></tr>
+        <tr><td>‖∇f‖</td><td>7.21</td><td>2.79</td><td>1.60</td><td>0.617</td><td><b>0.353</b> ≤ 0.5</td></tr>
+      </table>
+      <div class="tiny">k=4 停；理论最优 x*=(0,0)<sup>T</sup>，f*=0。牛顿法不强调，只看公式即可。</div>
+    </div>
+  </div>
+
+  
+
+  <h2>⑤ 第7章 有约束规划：外点罚函数法 <span class="en">第7章 P2–P5</span></h2>
+  
+  <div class="grid2">
+    <div class="box" style="margin:0">
+      <div class="small"><b>思想：</b>把约束违反量做成惩罚项加到目标里，变成一串无约束问题；r 逐渐<b>增大</b>，迫使迭代点进入可行域。</div>
+      <div class="fbox formula small" style="line-height:1.65">
+        等式 h<sub>j</sub>(x)=0：F(x,r)=f(x)+rΣ<sub>j</sub>h<sub>j</sub><sup>2</sup>(x)<br>
+        不等式 g<sub>i</sub>(x)≤0：F=f+rΣ<sub>i</sub>[max(0,g<sub>i</sub>)]<sup>2</sup><br>
+        一般约束：F=f+rΣ[max(0,g<sub>i</sub>)]<sup>2</sup>+rΣh<sub>j</sub><sup>2</sup>
+      </div>
+      <div class="small"><b>算法：</b>给 x<sup>(0)</sup>、r<sub>0</sub>&gt;0、放大系数 C&gt;1、ε&gt;0；<br>
+      解无约束 min F(x,r<sub>k</sub>) 得 x<sup>(k+1)</sup>；若 r<sub>k</sub>P(x<sup>(k+1)</sup>)&lt;ε 停；否则 r<sub>k+1</sub>=Cr<sub>k</sub> 继续。</div>
+      <div class="tiny gray">可从可行域内或外任一点出发；r 越大，罚得越重，解越靠近可行域。</div>
+    </div>
+    <div class="box warn" style="margin:0">
+      <div class="small" style="font-weight:700;color:#1f4e79">课件例（P5）：min f=x<sub>1</sub>+x<sub>2</sub>，s.t. x<sub>1</sub><sup>2</sup>+x<sub>2</sub><sup>2</sup>−2=0</div>
+      <div class="small">F(x,r)=x<sub>1</sub>+x<sub>2</sub>+r(x<sub>1</sub><sup>2</sup>+x<sub>2</sub><sup>2</sup>−2)<sup>2</sup>；<br>
+      对称取 x<sub>1</sub>=x<sub>2</sub>=t：F(t)=2t+r(2t<sup>2</sup>−2)<sup>2</sup>，F′(t)=2+8rt(2t<sup>2</sup>−2)=0；<br>
+      r=0.5：4t<sup>3</sup>−4t+1=0，负根 t≈−1.107 ⇒ 近似 (−1.107,−1.107)；<br>
+      r=5：40t<sup>3</sup>−40t+1=0，根 t≈−1.012；<br>
+      r→∞：t→−1；真解 <b>(−1,−1)</b>，f*=−2。</div>
+    </div>
+  </div>
+
+  
+
+  <h2>⑥ 第7章 内点法（障碍函数法） <span class="en">第7章 P6–P9</span></h2>
+  
+  <div class="grid2">
+    <div class="box" style="margin:0">
+      <div class="small"><b>思想：</b>从<b>严格可行内点</b>出发，在边界上设“障碍”，使迭代点始终留在可行域内部；r 逐渐<b>减小</b>，障碍变弱，点趋向边界最优解。</div>
+      <div class="fbox formula small" style="line-height:1.65">
+        可行域 g<sub>i</sub>(x) ≥ 0 时：<br>
+        对数型：F=f − rΣ log g<sub>i</sub>(x)　或　B=Σ1/g<sub>i</sub>(x)<br>
+        （若标准写成 g<sub>i</sub>≤0，则换成 −g<sub>i</sub>）<br>
+        r &gt; 0，且 r<sub>k+1</sub> = C r<sub>k</sub>，0&lt;C&lt;1（递减）
+      </div>
+      <div class="small"><b>算法：</b>给严格内点 x<sup>(0)</sup>；解无约束 min F(x,r<sub>k</sub>)；若 r<sub>k</sub>B(x<sup>(k+1)</sup>)&lt;ε 停；否则缩小 r 继续。</div>
+    </div>
+    <div class="box green" style="margin:0">
+      <div class="small" style="font-weight:700;color:#1f4e79">课件例（P8）：min f=x<sub>1</sub>−2x<sub>2</sub>，s.t. 1+x<sub>1</sub>−x<sub>2</sub><sup>2</sup>≥0，x<sub>2</sub>≥0</div>
+      <div class="formula tiny" style="line-height:1.55">
+        F = x<sub>1</sub>−2x<sub>2</sub> − r[log(1+x<sub>1</sub>−x<sub>2</sub><sup>2</sup>) + log x<sub>2</sub>]<br>
+        闭式解：x<sub>1</sub>(r)=(√(1+2r)+3r−1)/2，<br>
+        x<sub>2</sub>(r)=(√(1+2r)+1)/2<br>
+        r→0<sup>+</sup> ⇒ x<sub>1</sub>→0，x<sub>2</sub>→1。<br>
+        <b>最优解 x*=(0,1)<sup>T</sup>，f*=−2（在边界取得）。</b>
+      </div>
+    </div>
+  </div>
+
+  
+
+  <div class="grid2" style="margin-top:4px">
+    <div class="box" style="margin:0;padding:3px 7px"><div class="small"><b>外点法：</b>可出可入 · r 递增 · 等式/不等式都能用 · 罚函数在可行域外才起罚。</div></div>
+    <div class="box" style="margin:0;padding:3px 7px"><div class="small"><b>内点法：</b>必须从严格内点出发 · 只用于不等式 · r 递减 · 障碍项阻止碰边界。</div></div>
+  </div>
+
+  
+
+
+  
+</article><article class="sheet">
+  
+
+  <h2>⑦ 第2章 数学基础（只考概念） <span class="en">线上课件 01</span></h2>
+  
+  <div class="grid2">
+    <div class="box" style="margin:0">
+      <h3>向量范数 ‖x‖</h3>
+      <div class="small"><b>三条公理：</b>① ‖x‖≥0，‖x‖=0 ⇔ x=0；② ‖λx‖=|λ|‖x‖；③ ‖x+y‖≤‖x‖+‖y‖。</div>
+      <div class="formula small" style="line-height:1.55">
+        ‖x‖<sub>1</sub>=Σ|x<sub>i</sub>|；‖x‖<sub>2</sub>=√(Σx<sub>i</sub><sup>2</sup>)；<br>
+        ‖x‖<sub>∞</sub>=max|x<sub>i</sub>|；‖x‖<sub>p</sub>=(Σ|x<sub>i</sub>|<sup>p</sup>)<sup>1/p</sup>
+      </div>
+      <div class="small"><b>例 x=(1,−1,2)<sup>T</sup>：</b>‖x‖<sub>1</sub>=4，‖x‖<sub>2</sub>=√6，‖x‖<sub>∞</sub>=2。</div>
+      <h3 style="margin-top:3px">矩阵范数</h3>
+      <div class="small">相容性：‖AB‖≤‖A‖‖B‖<br>
+      ‖A‖<sub>1</sub>=max<sub>j</sub>Σ<sub>i</sub>|a<sub>ij</sub>|（<b>列和最大</b>）<br>
+      ‖A‖<sub>∞</sub>=max<sub>i</sub>Σ<sub>j</sub>|a<sub>ij</sub>|（<b>行和最大</b>）<br>
+      ‖A‖<sub>2</sub>=√λ<sub>max</sub>(A<sup>T</sup>A)</div>
+    </div>
+    <div class="box green" style="margin:0">
+      <h3>方向导数 · 梯度</h3>
+      <div class="small">方向 l 的方向余弦 cosα<sub>i</sub>=l<sub>i</sub>/‖l‖，Σcos<sup>2</sup>α<sub>i</sub>=1。</div>
+      <div class="formula small" style="line-height:1.55">
+        ∂f/∂l|<sub>P0</sub> = ∇f(P<sub>0</sub>)<sup>T</sup>l<sub>0</sub><br>
+        = Σ (∂f/∂x<sub>i</sub>) cosα<sub>i</sub><br>
+        ∇f = (∂f/∂x<sub>1</sub>,…,∂f/∂x<sub>n</sub>)<sup>T</sup>
+      </div>
+      <div class="small">梯度方向 = 方向导数最大的方向；‖∇f‖ = 方向导数最大值；沿梯度方向 f 增大最快，沿负梯度减小最快。</div>
+      <h3 style="margin-top:3px">Hessian · 泰勒</h3>
+      <div class="small">H(x)=[∂<sup>2</sup>f/∂x<sub>i</sub>∂x<sub>j</sub>]（二阶连续可微时对称）。二次 f=½x<sup>T</sup>Px+q<sup>T</sup>x+r ⇒ ∇f=Px+q，∇²f=P。</div>
+      <div class="formula tiny" style="line-height:1.55">
+        一阶：f(x)≈f(x<sub>0</sub>)+∇f(x<sub>0</sub>)<sup>T</sup>(x−x<sub>0</sub>)<br>
+        二阶：f(x)≈f(x<sub>0</sub>)+∇f(x<sub>0</sub>)<sup>T</sup>(x−x<sub>0</sub>)<br>
+        +½(x−x<sub>0</sub>)<sup>T</sup>∇²f(x<sub>0</sub>)(x−x<sub>0</sub>)
+      </div>
+    </div>
+  </div>
+
+  
+
+  <h2>⑧ 第4章 凸规划：凸集、凸函数、凸规划 <span class="en">4.1 / 4.2 / 4.3</span></h2>
+  
+  <div class="grid2">
+    <div class="box" style="margin:0">
+      <h3>凸集</h3>
+      <div class="small"><b>定义：</b>D 凸 ⇔ ∀x,y∈D，∀λ∈[0,1]，λx+(1−λ)y ∈ D（任两点连线仍在 D 内）。<br>
+      <b>常见凸集：</b>R<sup>n</sup>、超平面 {x|α<sup>T</sup>x=β}、半空间 {x|α<sup>T</sup>x≤β}、射线、多面体、闭球、子空间。<br>
+      <b>简单性质：</b>两凸集的交、数乘 λD、和 D<sub>1</sub>+D<sub>2</sub>、差 D<sub>1</sub>−D<sub>2</sub> 仍凸；<b>并集不一定凸</b>。</div>
+      <div class="tiny gray" style="margin-top:2px">证不是凸集：举反例找两点，使中点（或某个 λ）不在集合。</div>
+      <h3 style="margin-top:3px">凸规划</h3>
+      <div class="small"><b>标准形式：</b>min f(x)，s.t. g<sub>i</sub>(x)≤0，a<sub>j</sub><sup>T</sup>x=b<sub>j</sub>。<br>
+      其中 <b>f、g<sub>i</sub> 都是凸函数，等式约束必须是线性的（仿射）</b>。<br>
+      <b>结论：</b>局部最优 = 全局最优；f 严格凸时最优解唯一；最优解集合是凸集。</div>
+      <div class="tiny red" style="margin-top:2px">判断“是不是凸规划”：逐项查目标是否凸、每个不等式（写成 g≤0）是否凸、等式是否线性；非线性等式直接不是凸规划。</div>
+    </div>
+    <div class="box green" style="margin:0">
+      <h3>凸函数</h3>
+      <div class="small"><b>定义：</b>D 非空凸，∀x,y∈D，λ∈[0,1]：<br>
+      f(λx+(1−λ)y) ≤ λf(x)+(1−λ)f(y)。严格凸把 ≤ 改 &lt;（x≠y, λ∈(0,1)）。</div>
+      <div class="small" style="margin-top:2px"><b>判别工具：</b><br>
+      · 凸函数的非负加权和 Σλ<sub>i</sub>f<sub>i</sub>（λ<sub>i</sub>≥0）凸；<br>
+      · max{f<sub>1</sub>,…,f<sub>m</sub>} 凸；<br>
+      · 仿射函数 ax+b 既凸又凹；线性函数凸；<br>
+      · 可微：f(y) ≥ f(x)+∇f(x)<sup>T</sup>(y−x) ∀x,y ⇔ f 凸；<br>
+      · 二阶：∇²f(x) 半正定 ∀x ⇒ 凸；正定 ⇒ 严格凸。</div>
+      <div class="small" style="margin-top:2px"><b>常见凸函数：</b>|x|<sup>p</sup>(p≥1)、e<sup>x</sup>、−log x (x&gt;0)、范数 ‖x‖<sub>p</sub>、max{x<sub>1</sub>,…,x<sub>n</sub>}、½x<sup>T</sup>Px+q<sup>T</sup>x+r（P 半正定）。<br>
+      <b>二次型速判：</b>P 半正定→凸；P 正定→严格凸；P 半负定→凹；不定→既非凸也非凹。</div>
+      <div class="tiny gray" style="margin-top:2px">4.1 P16–27 分离定理/Farkas 引理、4.2 证明、课后第 4/5 题不看；4.1 P14–15、4.3 P7 主观题要会。</div>
+    </div>
+  </div>
+
+  
+
+  <h2>⑨ 今晚：第一轮全真自测（19:00–22:00）</h2>
+  
+  <div class="grid2">
+    <div class="box" style="margin:0;padding:4px 8px">
+      <div class="small"><b>自测范围（每章 1 题，闭卷限时 2.5h）：</b><br>
+      ① 线性规划 1 题；② 图与网络 1 题；③ DP 1 题；④ 决策 1 题；⑤ 对策论 1 题；⑥ 第3章 KKT/局部最优 1 题；⑦ 梯度法 1 题；⑧ 外点/内点 1 题；⑨ 第2/4章概念 1 题。</div>
+    </div>
+    <div class="box warn" style="margin:0;padding:4px 8px">
+      <div class="small"><b>对答案只做一件事：</b>写“卡点清单”——卡在公式、卡在计算、还是没看懂题。今晚不纠结偏题，明天只回炉这些卡点。</div>
+    </div>
+  </div>
+
+  
+
+
+  
+</article>
+</section>
+<section class="dayview" id="fri" aria-label="周五 错题回炉 + 考场保命单">
+  <div class="dayhero" data-num="05">
+    <div class="hero-kicker">周五 · 12.25</div>
+    <h1>周五 · 错题回炉 + 考场保命单</h1>
+    <p class="hero-sub">9 张步骤模板 → 保命优先级 → 14 个易错点 → 考场策略</p>
+    <div class="hero-tags"><span class="chip">今晚考试</span><span class="chip">不开新题</span><span class="chip">2 页精简</span></div>
+    <button class="checkin" type="button" data-day="fri">✓ 标记今日完成</button>
+    <div class="toc" data-day="fri" aria-label="本日目录"></div>
+  </div>
+  <article class="sheet">
+  
+  <div class="strip"><b>今天只做三件事：</b>把昨晚卡点重做到全对 → 背熟 9 张步骤模板 → 做一轮只针对错题的小测。<b>16:00 以后不再开新题</b>，准备证件、计算器、笔，提前吃饭去考场。</div>
+  
+  <table class="plan">
+    <tr><td class="t">09:00–11:00</td><td>把昨晚自测的错题/卡点逐题独立重做，直到不看答案也能算到底；只记“卡在哪一步”，不抄整题。</td></tr>
+    <tr><td class="t">11:00–12:00</td><td>背下面 9 张步骤模板；在草稿纸上各默写一遍关键公式/流程。</td></tr>
+    <tr><td class="t">13:30–15:00</td><td>第二轮小测：只做昨晚错题的同类题 + 最没把握的 2 章，限时完成。</td></tr>
+    <tr><td class="t">15:00–16:00</td><td>快速翻各章“主观题”页和自己写的错题本；16:00 后收工。</td></tr>
+  </table>
+
+  
+
+  <h2>① 9 张步骤模板（进考场前必须能在脑子里过一遍）</h2>
+  
+  <div class="grid2">
+    <div class="box" style="margin:0">
+      <h3>1. 线性规划：标准化</h3>
+      <div class="small">min→max（z′=−z）；≤加松弛、≥减剩余；右端负→乘−1；x≤0→x′=−x；x自由→x′−x″；有界 a≤x≤b → 令 x′=x−a 并加约束 x′≤b−a；松弛目标系数 0。</div>
+      <h3 style="margin-top:3px">2. 原始单纯形</h3>
+      <div class="small">列初始表 → 算 σ<sub>j</sub>=z<sub>j</sub>−c<sub>j</sub> → 全 σ≥0 最优；否则最负 σ 进基 → 进基列算 θ=b<sub>i</sub>/a<sub>ik</sub>（仅 a<sub>ik</sub>&gt;0），最小出基 → 主元化 1、同列化 0（含 σ 行）→ 换 C<sub>B</sub>/X<sub>B</sub> → 回到判别。</div>
+      <h3 style="margin-top:3px">3. 写对偶 + 读对偶解</h3>
+      <div class="small">原 max→对偶 min；原变量符号定对偶约束方向，原约束类型定对偶变量符号；b↔目标系数，c↔右端；A↔A<sup>T</sup>。最优表中<b>松弛变量下方 σ = y*</b>；原问题最优解看 b 列。</div>
+    </div>
+    <div class="box" style="margin:0">
+      <h3>4. KKT（min，g≤0，h=0）</h3>
+      <div class="small">L=f+Σλg+Σμh；四条件：∇f+Σλ∇g+Σμ∇h=0；g≤0,h=0；λ≥0（μ 自由）；λ<sub>i</sub>g<sub>i</sub>=0。求点：列方程 → 分有效/无效情况 → 舍不合条件解。等式约束去掉 g 项。</div>
+      <h3 style="margin-top:3px">5. 最速下降法</h3>
+      <div class="small">d<sub>k</sub>=−∇f(x<sup>(k)</sup>)；‖∇f‖≤ε 停；精确线搜索 φ(λ)=f(x<sup>(k)</sup>+λd<sub>k</sub>)，解 φ′(λ)=0 得 λ<sub>k</sub>；更新 x<sup>(k+1)</sup>=x<sup>(k)</sup>+λ<sub>k</sub>d<sub>k</sub>。</div>
+      <h3 style="margin-top:3px">6. 外点法 / 内点法</h3>
+      <div class="small">外点：F=f+rΣ[max(0,g)]<sup>2</sup>+rΣh<sup>2</sup>，r 递增，解无约束问题；内点：从严格内点出发，F=f−rΣlog g（或 rΣ1/g），r 递减。</div>
+    </div>
+  </div>
+
+  
+
+  <div class="grid2" style="margin-top:5px">
+    <div class="box green" style="margin:0">
+      <h3>7. 动态规划</h3>
+      <div class="small">先写五要素（阶段、状态、决策、转移、阶段指标）；逆推 f<sub>n+1</sub>=0，f<sub>k</sub>(s<sub>k</sub>)=opt{v<sub>k</sub>+f<sub>k+1</sub>(s<sub>k+1</sub>)}；逐层列表，记录最优决策；最后从 k=1 反追踪写完整方案。五类：最短路、资源分配、机器负荷、背包、静态规划。</div>
+      <h3 style="margin-top:3px">8. 决策论</h3>
+      <div class="small">不确定型：乐观 maxmax、悲观 maxmin、等可能行平均、乐观系数 H=αmax+(1−α)min、后悔值（列最大−a<sub>ij</sub>，行最大后悔取最小）。<br>
+      风险型：EMV=Σp<sub>j</sub>a<sub>ij</sub> 取 max；EOL=Σp<sub>j</sub>l<sub>ij</sub> 取 min；贝叶斯 P(B<sub>i</sub>|A)=P(B<sub>i</sub>)P(A|B<sub>i</sub>)/ΣP(B<sub>k</sub>)P(A|B<sub>k</sub>)。</div>
+    </div>
+    <div class="box warn" style="margin:0">
+      <h3>9. 图与网络 + 矩阵对策</h3>
+      <div class="small"><b>图：</b>邻接矩阵（行列入=顶点，相邻1）；关联矩阵（行顶点、列边，无向0/1，有向尾+1头−1）；权矩阵（有边填权、无边∞、对角0）。最小树：破圈去最大边 / 避圈按权从小到大不成圈。Dijkstra：选最小 T 转 P → 松弛 → 回溯 λ。最大流：标号找增广链 → 调整 → t 不可标号即最大，截量只加正向弧。</div>
+      <div class="small" style="margin-top:2px"><b>对策：</b>A 平移为正 A′=A+kJ → LP1：min Σx′，A′<sup>T</sup>x′≥1；LP2：max Σy′，A′y′≤1 → z*=w*=1/v′，v=v′−k，x*=v′x′，y*=v′y′。</div>
+    </div>
+  </div>
+
+  
+
+
+  
+</article><article class="sheet">
+  
+
+  <h2>② 保命优先级：时间不够先拿这些分</h2>
+  
+  <div class="grid2">
+    <div class="box green" style="margin:0">
+      <h3>必须拿下（约 60 分）</h3>
+      <ol class="small" style="margin:0;padding-left:15px">
+        <li>线性规划：标准化 + 原始单纯形 + 写对偶 + 从最优表读对偶解（周一）</li>
+        <li>图与网络：三种矩阵 + 最小树 + Dijkstra + 最大流（周二）</li>
+        <li>动态规划：资源分配 + 背包 + 最短路（周三）</li>
+        <li>决策论：五准则 + EMV + 贝叶斯（周三晚）</li>
+      </ol>
+    </div>
+    <div class="box" style="margin:0">
+      <h3>第二轮（约 25 分）</h3>
+      <ol class="small" style="margin:0;padding-left:15px" start="5">
+        <li>第3章 KKT 写点/乘子 + 局部最优判断</li>
+        <li>第6章 梯度法例题</li>
+        <li>第7章 外点/内点各一道例题</li>
+        <li>对策论 写出 LP</li>
+      </ol>
+      <h3 style="margin-top:3px">最后补（约 15 分）</h3>
+      <div class="small">第2章概念默写、第4章凸集/凸函数/凸规划判断。</div>
+    </div>
+  </div>
+  
+  <div class="strip">
+    <b>可牺牲（没时间就不看）：</b>Floyd/Ford、大 M/两阶段法、5.2/5.3 证明、4.2 极值证明、对策论优超、矩阵范数、决策灵敏度分析。
+  </div>
+
+  
+
+  <h2>③ 最容易丢分的 14 个点（考前扫一眼）</h2>
+  
+  <div class="two">
+    <div class="box red" style="margin:0 0 4px;padding:3px 7px"><div class="small"><b>1.</b> 单纯形符号：本课 σ<sub>j</sub>=z<sub>j</sub>−c<sub>j</sub>，max 最优是<b>全部 σ<sub>j</sub>≥0</b>；进基选最负的 σ。</div></div>
+    <div class="box red" style="margin:0 0 4px;padding:3px 7px"><div class="small"><b>2.</b> θ 只用<b>进基列的正系数</b> b<sub>i</sub>/a<sub>ik</sub>；负数或 0 写“—”，不能除。</div></div>
+    <div class="box red" style="margin:0 0 4px;padding:3px 7px"><div class="small"><b>3.</b> 标准化：x<sub>4</sub>′ 的上界要写成独立约束；常数项别丢；最后要还原原变量。</div></div>
+    <div class="box red" style="margin:0 0 4px;padding:3px 7px"><div class="small"><b>4.</b> 写对偶：原变量符号决定对偶约束方向，原约束类型决定对偶变量符号；min 原问题别照抄 max 表。</div></div>
+    <div class="box red" style="margin:0 0 4px;padding:3px 7px"><div class="small"><b>5.</b> 最优表读对偶：是<b>松弛变量下面的 σ</b>，不是原变量下面；原问题最优解读 b 列。</div></div>
+    <div class="box red" style="margin:0 0 4px;padding:3px 7px"><div class="small"><b>6.</b> KKT：约束 g≤0 才有 λ≥0；λ 配 g、μ 配 h；互补松弛 λ<sub>i</sub>g<sub>i</sub>=0 每个 i 都要列。</div></div>
+    <div class="box red" style="margin:0 0 4px;padding:3px 7px"><div class="small"><b>7.</b> 二阶充分条件要限制在<b>切向</b> s（∇h<sup>T</sup>s=0）上判 s<sup>T</sup>H<sub>L</sub>s&gt;0，不能直接对整个 Hessian 判正定。</div></div>
+    <div class="box red" style="margin:0 0 4px;padding:3px 7px"><div class="small"><b>8.</b> 外点法 r 递增、内点法 r 递减；内点必须从严格可行内点出发，只用于不等式。</div></div>
+    <div class="box red" style="margin:0 0 4px;padding:3px 7px"><div class="small"><b>9.</b> DP 边界 f<sub>n+1</sub>=0；状态转移别漏；最后一定反追踪回完整方案，不能只写最优值。</div></div>
+    <div class="box red" style="margin:0 0 4px;padding:3px 7px"><div class="small"><b>10.</b> 决策后悔值：列最大值 − 该元素；悲观：行最小里取最大；别把两者搞反。</div></div>
+    <div class="box red" style="margin:0 0 4px;padding:3px 7px"><div class="small"><b>11.</b> 贝叶斯：分母是Σ先验×似然（全概率），不是 1；后验概率加起来=1。</div></div>
+    <div class="box red" style="margin:0 0 4px;padding:3px 7px"><div class="small"><b>12.</b> Dijkstra 只适用于非负权；标号转 P 后不再改；松弛是 P(v<sub>k</sub>)+w<sub>kj</sub> 与旧 T 比。</div></div>
+    <div class="box red" style="margin:0 0 4px;padding:3px 7px"><div class="small"><b>13.</b> 最大流：截量只加 V<sub>s</sub>→V<sub>t</sub> 正向弧容量；增广链反向弧是 f&gt;0 才能减。</div></div>
+    <div class="box red" style="margin:0 0 4px;padding:3px 7px"><div class="small"><b>14.</b> 对策 LP：先平移 A 使元素全正；LP1 是 A′<sup>T</sup>x′≥1（min），LP2 是 A′y′≤1（max）；v=1/z−k。</div></div>
+  </div>
+
+  
+
+  <h2>④ 考场策略（9–10 题闭卷）</h2>
+  
+  <div class="grid2">
+    <div class="box" style="margin:0">
+      <div class="small"><b>1. 先扫全卷：</b>先做最有把握的计算题（线性规划、图、DP、决策、对策），把“手熟”的分先拿到。<br>
+      <b>2. 每题写步骤：</b>标准化写变换、单纯形画完整表、Dijkstra 画标号表、DP 写递推方程和表、罚函数写出 F(x,r)、KKT 写全条件；过程分比结果重要。<br>
+      <b>3. 时间参考：</b>计算大题 12–15 分钟/题，概念/填空 3–5 分钟/题，留 15 分钟检查。</div>
+    </div>
+    <div class="box green" style="margin:0">
+      <div class="small"><b>4. 交卷前检查三件事：</b><br>
+      ① 约束符号/右端项是否满足标准型；<br>
+      ② 单纯形 σ 是否全 ≥0，θ 是否只除正数；<br>
+      ③ DP 是否反追踪回初始状态、答案是否代回原问题验证。<br>
+      <b>5. 遇到没例题的复杂题：</b>老师明说不会出，直接跳过，别恋战；把会做的题算到底。</div>
+    </div>
+  </div>
+
+  
+
+  <div class="strip" style="margin-top:6px;text-align:center">
+    <b>今晚考试：</b>证件 + 计算器 + 笔 + 提前到场。把会做的全算对，就是胜利。
+  </div>
+
+  
+
+
+  
+</article>
+</section>
+</main>
+<button class="backtop" type="button" aria-label="回到顶部">↑</button>
+<script>
+(function(){
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+  var views = Array.prototype.slice.call(document.querySelectorAll('.dayview'));
+  var valid = views.map(function(v){return v.id;});
+
+  function showDay(id){
+    if(valid.indexOf(id) < 0) id = 'mon';
+    views.forEach(function(v){ v.classList.toggle('active', v.id === id); });
+    tabs.forEach(function(t){ t.classList.toggle('active', t.getAttribute('data-day') === id); });
+  }
+
+  tabs.forEach(function(t){
+    t.addEventListener('click', function(){
+      var id = t.getAttribute('data-day');
+      if(location.hash.slice(1) !== id) history.replaceState(null, '', '#' + id);
+      showDay(id);
+      window.scrollTo({top:0, behavior:'smooth'});
+    });
+  });
+  window.addEventListener('hashchange', function(){
+    showDay(location.hash.slice(1));
+    window.scrollTo(0, 0);
+  });
+  showDay(location.hash.slice(1) || 'mon');
+  window.scrollTo(0, 0);
+
+  // 表格横向滚动容器
+  document.querySelectorAll('.dayview table').forEach(function(tbl){
+    var wrap = document.createElement('div');
+    wrap.className = 'tablewrap';
+    tbl.parentNode.insertBefore(wrap, tbl);
+    wrap.appendChild(tbl);
+  });
+
+  // 每日目录
+  document.querySelectorAll('.toc').forEach(function(toc){
+    var dayId = toc.getAttribute('data-day');
+    var view = document.getElementById(dayId);
+    var heads = view.querySelectorAll('h2');
+    heads.forEach(function(h, i){
+      var id = dayId + '-sec-' + i;
+      h.id = id;
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = (h.textContent || '').trim().replace(/\s+/g, ' ');
+      btn.addEventListener('click', function(){
+        h.scrollIntoView({behavior:'smooth', block:'start'});
+      });
+      toc.appendChild(btn);
+    });
+  });
+
+  // 今日打卡
+  var checkinBtns = Array.prototype.slice.call(document.querySelectorAll('.checkin'));
+  checkinBtns.forEach(function(btn){
+    var day = btn.getAttribute('data-day');
+    var key = 'opt-study-check-' + day;
+    var done = false;
+    try { done = localStorage.getItem(key) === '1'; } catch(e) {}
+    function paint(){
+      btn.classList.toggle('done', done);
+      btn.textContent = done ? '✓ 今日已完成' : '✓ 标记今日完成';
+    }
+    paint();
+    btn.addEventListener('click', function(){
+      done = !done;
+      try { localStorage.setItem(key, done ? '1' : '0'); } catch(e) {}
+      paint();
+    });
+  });
+
+  // 回到顶部
+  var topBtn = document.querySelector('.backtop');
+  window.addEventListener('scroll', function(){
+    topBtn.classList.toggle('show', window.scrollY > 500);
+  }, {passive:true});
+  topBtn.addEventListener('click', function(){ window.scrollTo({top:0, behavior:'smooth'}); });
+})();
+</script>
+</body>
+</html>
