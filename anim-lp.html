@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>周一 · 线性规划例题动画解题</title>
+<style>
+:root{color-scheme:light;}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{margin:0;background:radial-gradient(900px 420px at 10% -8%,#e0e7ff 0,rgba(224,231,255,0) 62%),#f4f6fb;color:#0f172a;font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;line-height:1.62;-webkit-font-smoothing:antialiased;}
+.page{width:min(100% - 32px,1100px);margin:0 auto;padding:30px 0 56px;}
+.hero{margin-bottom:16px;}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;background:#e0e7ff;color:#3730a3;font-size:12.5px;font-weight:800;letter-spacing:.08em;}
+.eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:#4f46e5;}
+.hero h1{margin:12px 0 8px;font-size:clamp(27px,4vw,38px);line-height:1.18;letter-spacing:-.02em;color:#0f172a;}
+.hero .lead{margin:0;max-width:900px;color:#334155;font-size:15.5px;}
+.hero .lead strong{color:#4338ca;}
+.tabs-wrap{position:sticky;top:0;z-index:20;margin:0 -6px 16px;padding:9px 6px;background:rgba(244,246,251,.92);backdrop-filter:blur(8px);}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;}
+.tab-btn{appearance:none;border:1px solid #d6dfec;background:#fff;color:#334155;border-radius:999px;min-height:42px;padding:8px 13px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:background .16s,border-color .16s,color .16s,box-shadow .16s;}
+.tab-btn .num{display:inline-flex;width:19px;height:19px;border-radius:50%;background:#eef2ff;color:#4338ca;align-items:center;justify-content:center;font-size:11px;font-weight:800;}
+.tab-btn:hover{border-color:#a5b4fc;background:#f8faff;}
+.tab-btn:focus-visible{outline:3px solid #a5b4fc;outline-offset:2px;}
+.tab-btn.active{background:#3730a3;border-color:#3730a3;color:#fff;box-shadow:0 4px 14px rgba(55,48,163,.22);}
+.tab-btn.active .num{background:rgba(255,255,255,.18);color:#fff;}
+.panel{background:#fff;border:1px solid #e2e8f0;border-radius:20px;box-shadow:0 8px 24px rgba(15,23,42,.045);padding:22px;}
+.panel[hidden]{display:none !important;}
+.panel-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:8px 18px;margin-bottom:14px;}
+.src-tag{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;background:#eef2ff;color:#3730a3;font-size:11.5px;font-weight:800;letter-spacing:.02em;margin-bottom:5px;}
+.panel h2{margin:0;font-size:21px;line-height:1.3;color:#0f172a;}
+.panel h3{margin:0 0 7px;font-size:15px;line-height:1.4;color:#1e1b4b;}
+.panel p{margin:0 0 8px;font-size:14px;color:#334155;}
+.subcard{background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:14px;}
+.sub-title{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:800;color:#3730a3;letter-spacing:.02em;margin-bottom:9px;}
+.sub-title::before{content:"";width:5px;height:14px;border-radius:3px;background:#6366f1;}
+.eq-block{font-family:"Cambria Math","Times New Roman","Microsoft YaHei",serif;color:#1e293b;font-size:15px;line-height:1.85;overflow-x:auto;}
+.eq{white-space:nowrap;padding:1px 0;}
+.eq-block sub{font-size:68%;line-height:0;}
+.var-map{margin-top:10px;padding:8px 10px;border-left:3px solid #818cf8;background:#eef2ff;border-radius:0 9px 9px 0;font-family:"Cambria Math","Times New Roman","Microsoft YaHei",serif;font-size:13px;line-height:1.7;color:#312e81;overflow-x:auto;white-space:nowrap;}
+.focus{background:#fff5cc !important;box-shadow:0 0 0 2px #fbbf24;border-radius:6px;}
+.eq.focus,.var-map.focus{padding-left:6px;padding-right:6px;}
+.std-grid,.dual-grid,.inv-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start;}
+.std-live{display:flex;flex-direction:column;gap:6px;min-height:238px;}
+.std-placeholder{display:flex;align-items:center;justify-content:center;min-height:190px;border:1.5px dashed #cbd5e1;border-radius:10px;color:#64748b;font-size:13.5px;text-align:center;padding:12px;}
+.std-line{display:none;padding:6px 9px;border-radius:9px;border:1px solid #e2e8f0;background:#fff;font-family:"Cambria Math","Times New Roman","Microsoft YaHei",serif;font-size:14px;line-height:1.65;color:#1e293b;overflow-x:auto;white-space:nowrap;}
+.std-line.show{display:block;}
+.std-line.fresh{border-color:#a5b4fc;background:#eef2ff;}
+.std-line .line-tag{display:inline-block;margin-left:7px;padding:0 6px;border-radius:6px;background:#e0e7ff;color:#4338ca;font-family:system-ui,"Microsoft YaHei",sans-serif;font-size:11px;font-weight:700;vertical-align:1px;}
+.std-line .const-hl{color:#b45309;font-weight:800;}
+.std-line .allvar{color:#115e59;font-weight:800;}
+#std-demo .live-wrap{transition:border-color .2s,background .2s;}
+#std-demo .live-wrap.complete{background:#f0fdfa;border-color:#99f6e4;}
+.demo-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:13px;}
+.step-label{font-size:13.5px;font-weight:800;color:#312e81;background:#eef2ff;border-radius:999px;padding:6px 12px;white-space:nowrap;}
+.btn-group{display:flex;flex-wrap:wrap;gap:8px;}
+.btn{appearance:none;min-height:44px;min-width:44px;padding:0 15px;border-radius:11px;border:1px solid #cbd5e1;background:#fff;color:#0f172a;font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:background .15s,border-color .15s,transform .05s;}
+.btn:hover:not(:disabled){background:#f1f5f9;border-color:#94a3b8;}
+.btn:active:not(:disabled){transform:translateY(1px);}
+.btn.primary{background:#4f46e5;border-color:#4f46e5;color:#fff;}
+.btn.primary:hover:not(:disabled){background:#4338ca;border-color:#4338ca;}
+.btn:focus-visible{outline:3px solid #a5b4fc;outline-offset:2px;}
+.btn:disabled{opacity:.45;cursor:not-allowed;}
+.caption{margin:10px 0 0;padding:10px 12px;border-left:4px solid #6366f1;background:#f8fafc;border-radius:0 10px 10px 0;font-size:14px;color:#1e293b;}
+.caption strong{color:#312e81;}
+.demo-box:focus{outline:none;}
+.demo-box:focus-visible{outline:3px solid #a5b4fc;outline-offset:3px;border-radius:12px;}
+.notes-card{margin-top:15px;padding:13px 15px;border-radius:14px;background:#fffaf0;border:1px solid #fde8c4;}
+.notes-card h3{color:#854d0e;margin-bottom:7px;}
+.tips{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;}
+.tips li{position:relative;padding-left:21px;font-size:13.5px;color:#57421a;}
+.tips li::before{content:"!";position:absolute;left:0;top:3px;width:14px;height:14px;border-radius:50%;background:#f59e0b;color:#fff;font-size:10px;font-weight:900;display:flex;align-items:center;justify-content:center;line-height:1;}
+.result-box{margin-top:14px;padding:13px 15px;border-radius:14px;background:#ccfbf1;border:1px solid #99f6e4;color:#115e59;font-size:14px;line-height:1.7;}
+.result-box b{color:#0f766e;}
+.result-box .res-label{display:inline-block;font-size:11.5px;font-weight:800;letter-spacing:.08em;background:rgba(15,118,110,.12);padding:2px 8px;border-radius:999px;margin-bottom:5px;}
+.read-result{display:none;}
+.read-result.show{display:block;}
+.read-result.pop{animation:lineIn .3s ease-out;}
+.small-note{margin:8px 0 0;font-size:12.5px;color:#64748b;}
+
+/* 矩阵表 */
+.mat-wrap{overflow-x:auto;border:1px solid #e2e8f0;border-radius:11px;background:#fff;}
+.mat-tbl{width:100%;min-width:430px;border-collapse:collapse;text-align:center;font-size:13.5px;font-variant-numeric:tabular-nums;}
+#dual2-mat{min-width:0;font-size:12.5px;}
+#dual2-mat th,#dual2-mat td{padding:7px 4px;}
+#dual2-mat thead th{white-space:normal;line-height:1.25;}
+.mat-tbl th,.mat-tbl td{border-bottom:1px solid #e8eef5;border-right:1px solid #eef2f7;padding:7px 8px;white-space:nowrap;}
+.mat-tbl th:last-child,.mat-tbl td:last-child{border-right:0;}
+.mat-tbl tr:last-child th,.mat-tbl tr:last-child td{border-bottom:0;}
+.mat-tbl thead th{background:#eef2ff;color:#1e1b4b;font-weight:800;}
+.mat-tbl tbody th{background:#f8fafc;color:#312e81;font-weight:800;text-align:left;}
+.mat-tbl .cjrow td,.mat-tbl .cjrow th{background:#f8fafc;color:#475569;font-weight:700;}
+.mat-tbl td,.mat-tbl th,.sign-chip,.badge{transition:background .18s,color .18s,box-shadow .18s;}
+.mat-tbl .hl{background:#fef3c7 !important;color:#92400e !important;font-weight:900;box-shadow:inset 0 0 0 1.5px #f59e0b;}
+.badge{display:inline-flex;align-items:center;justify-content:center;min-width:24px;padding:1px 7px;border-radius:999px;font-size:12px;font-weight:800;}
+.badge.le{background:#dbeafe;color:#1d4ed8;}
+.badge.ge{background:#ffedd5;color:#9a3412;}
+.badge.eq{background:#ede9fe;color:#5b21b6;}
+.badge.hl,.sign-chip.hl{background:#fef3c7 !important;color:#92400e !important;box-shadow:0 0 0 2px #f59e0b;}
+.sign-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;}
+.sign-chip{display:inline-flex;padding:3px 8px;border-radius:8px;background:#fff;border:1px solid #cbd5e1;font-size:12.5px;font-weight:700;color:#334155;}
+.dual-builder{background:#fff;transition:background .2s,border-color .2s;}
+.dual-builder.complete{background:#f0fdfa;border-color:#99f6e4;}
+.dual-wait{display:flex;align-items:center;justify-content:center;min-height:186px;border:1.5px dashed #cbd5e1;border-radius:10px;color:#64748b;font-size:13.5px;text-align:center;padding:12px;}
+.dual-lines{display:flex;flex-direction:column;gap:6px;}
+.dual-sub{display:none;font-family:"Cambria Math","Times New Roman",serif;font-size:13.5px;color:#475569;padding-left:2px;}
+.dual-sub.show{display:block;}
+.dual-line{display:none;align-items:baseline;flex-wrap:wrap;gap:4px 8px;padding:6px 9px;border-radius:9px;border:1px solid #e2e8f0;background:#f8fafc;font-family:"Cambria Math","Times New Roman","Microsoft YaHei",serif;font-size:14.5px;line-height:1.6;color:#1e293b;}
+.dual-line.show{display:flex;}
+.dual-line.fresh{border-color:#5eead4;background:#ecfdf5;}
+.dual-line.fresh .dual-math{color:#0f766e;}
+.dual-math{white-space:nowrap;}
+.dual-why{font-family:system-ui,"Microsoft YaHei",sans-serif;font-size:11.5px;font-weight:700;color:#64748b;background:#eef2ff;border-radius:6px;padding:1px 6px;white-space:nowrap;}
+
+/* 单纯形表 */
+.simplex-wrap{overflow-x:auto;border:1px solid #dbe3ee;border-radius:14px;background:#fff;}
+table.simplex{width:100%;min-width:700px;border-collapse:collapse;text-align:center;font-size:13.5px;font-variant-numeric:tabular-nums;font-family:system-ui,"Microsoft YaHei",sans-serif;}
+.simplex th,.simplex td{border-bottom:1px solid #e2e8f0;border-right:1px solid #eef2f7;padding:7px 5px;white-space:nowrap;transition:background .18s,color .18s;}
+.simplex th:last-child,.simplex td:last-child{border-right:0;}
+.simplex tr:last-child td{border-bottom:0;}
+.simplex thead th{background:#eef2ff;color:#1e1b4b;font-weight:800;}
+.simplex .cjrow td,.simplex .cjrow th{background:#f8fafc;color:#475569;font-weight:700;font-size:12.5px;}
+.simplex tbody td{background:#fff;color:#1e293b;}
+.simplex tbody td.xb-cell{font-weight:800;color:#312e81;}
+.simplex tbody td.theta-col,.simplex .theta-col{background:#f8fafc;color:#64748b;}
+.simplex .zrow td{background:#fff8e8;color:#0f172a;font-weight:800;}
+.simplex .zrow td:first-child{text-align:left;padding-left:10px;}
+.simplex td.col-enter{background:#fffbeb;box-shadow:inset 2px 0 0 #f59e0b,inset -2px 0 0 #f59e0b;}
+.simplex th.col-enter{background:#fef3c7;color:#b45309;}
+.simplex td.row-leave{background:#fff7ed;}
+.simplex td.pivot-cell{background:#fde68a !important;color:#92400e !important;font-weight:900;box-shadow:inset 0 0 0 2px #d97706 !important;}
+.simplex td.theta-min{background:#ffedd5 !important;color:#b45309 !important;font-weight:800;}
+.simplex .sigma-neg{color:#c2410c !important;font-weight:800;background:#ffedd5 !important;}
+.simplex .sigma-ok{color:#0f766e !important;font-weight:800;background:#ccfbf1 !important;}
+.simplex td.sol-b{background:#ede9fe !important;color:#5b21b6 !important;font-weight:900;box-shadow:inset 0 0 0 1.5px #a78bfa;}
+.simplex td.dual-sig{background:#99f6e4 !important;color:#115e59 !important;font-weight:900;box-shadow:inset 0 0 0 1.5px #0d9488 !important;}
+.tag-enter{display:inline-block;margin-left:4px;font-size:10px;font-weight:800;background:#f59e0b;color:#fff;border-radius:5px;padding:0 4px;vertical-align:1px;}
+.tag-leave{display:inline-block;margin-left:4px;font-size:10px;font-weight:800;background:#c2410c;color:#fff;border-radius:5px;padding:0 4px;vertical-align:1px;}
+@keyframes tblIn{from{opacity:.25;transform:translateY(5px);}to{opacity:1;transform:none;}}
+@keyframes lineIn{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:none;}}
+@media (prefers-reduced-motion: no-preference){
+  .simplex.tbl-anim{animation:tblIn .32s ease-out;}
+  .std-line.fresh,.dual-line.fresh,.log-line.fresh,.read-result.pop{animation:lineIn .3s ease-out;}
+}
+
+/* 读对偶解表 */
+.read-table.table-read .col-b-cell{}
+.read-table.show-sol .col-b-cell{background:#ede9fe !important;color:#5b21b6 !important;font-weight:900;box-shadow:inset 0 0 0 1.5px #a78bfa;}
+.read-table.show-dual .slack-sigma{background:#99f6e4 !important;color:#115e59 !important;font-weight:900;box-shadow:inset 0 0 0 1.5px #0d9488 !important;}
+.read-table.show-dual .slack-head th{}
+.read-table.show-dual .slack-head{background:#ccfbf1 !important;color:#115e59 !important;}
+
+/* 对偶反推 */
+.given{margin-top:10px;padding:8px 10px;border-radius:9px;background:#fff7ed;border:1px solid #fed7aa;font-size:13.5px;color:#9a3412;}
+.given b{color:#c2410c;font-family:"Cambria Math","Times New Roman",serif;font-size:1.04em;}
+.y-tag,.x-tag{display:inline-block;margin-left:5px;padding:0 5px;border-radius:5px;font-family:system-ui,"Microsoft YaHei",sans-serif;font-size:11px;font-weight:800;vertical-align:2px;}
+.y-tag{background:#dbeafe;color:#1d4ed8;}
+.x-tag{background:#ede9fe;color:#5b21b6;}
+.eq.tight{background:#dcfce7;box-shadow:0 0 0 2px #4ade80;border-radius:6px;padding-left:6px;padding-right:6px;}
+.eq.strict{background:#fee2e2;box-shadow:0 0 0 2px #f87171;border-radius:6px;padding-left:6px;padding-right:6px;}
+.inv-log{margin-top:12px;display:flex;flex-direction:column;gap:6px;}
+.log-line{display:none;padding:7px 10px;border-left:3px solid #6366f1;background:#f8fafc;border-radius:0 9px 9px 0;font-size:13.5px;color:#1e293b;line-height:1.65;}
+.log-line.show{display:block;}
+.log-line.fresh{border-left-color:#f59e0b;background:#fffbeb;}
+.log-line b{color:#3730a3;}
+
+@media (max-width:880px){
+  .std-grid,.dual-grid,.inv-grid{grid-template-columns:1fr;}
+  .std-live{min-height:0;}
+  .std-placeholder,.dual-wait{min-height:74px;}
+  .tabs-wrap{position:static;padding-top:0;}
+}
+@media (max-width:560px){
+  .page{width:min(100% - 22px,1100px);padding:20px 0 38px;}
+  .panel{padding:15px;border-radius:16px;}
+  .panel h2{font-size:18px;}
+  .subcard{padding:11px;}
+  .eq-block{font-size:13.5px;}
+  .std-line,.dual-line{font-size:13px;}
+  .btn{padding:0 12px;font-size:13.5px;}
+  .tab-btn{min-height:38px;padding:6px 11px;font-size:12px;}
+  .caption,.log-line,.notes-card .tips li{font-size:13px;}
+}
+.anim-topnav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px;font-size:13px;}
+.anim-topnav a,.anim-topnav span.cur{display:inline-flex;align-items:center;gap:5px;text-decoration:none;padding:6px 11px;border-radius:10px;background:rgba(255,255,255,.85);border:1px solid #e2e8f0;font-weight:700;color:#334155;}
+.anim-topnav a:hover{border-color:#a5b4fc;color:#4338ca;}
+.anim-topnav span.cur{background:#4338ca;border-color:#4338ca;color:#fff;}
+</style>
+</head>
+<body>
+<main class="page">
+  <div class="anim-topnav">
+    <a href="index.html">← 五天通关主页</a>
+    <a href="animations.html">例题动画总览</a>
+    <span class="cur">周一 线性规划</span>
+    <a href="anim-graph.html">周二 图与对策</a>
+    <a href="anim-dp.html">周三 动态规划/决策</a>
+    <a href="anim-opt.html">周四 最优性/梯度/罚函数</a>
+  </div>
+  <header class="hero">
+    <div class="eyebrow">周一 · 线性规划 · 例题动画解题</div>
+    <h1>7 道例题，点着看每一步怎么变</h1>
+    <p class="lead">把周一通关页里的重点例题都做成了可交互的分步演示：<strong>标准化 → 单纯形表迭代 → 写对偶 → 读对偶解 → 由对偶反推原解</strong>。每道题都能点“下一步 / 上一步 / 重置”，焦点在演示区时也可用键盘 ← / → 切换。</p>
+  </header>
+
+  <div class="tabs-wrap">
+    <div class="tabs" role="tablist" aria-label="例题切换">
+      <button type="button" class="tab-btn" role="tab" data-tab="std" aria-controls="panel-std"><span class="num">1</span>标准化</button>
+      <button type="button" class="tab-btn" role="tab" data-tab="simplex" aria-controls="panel-simplex"><span class="num">2</span>单纯形</button>
+      <button type="button" class="tab-btn" role="tab" data-tab="dual1" aria-controls="panel-dual1"><span class="num">3</span>写对偶·对称型</button>
+      <button type="button" class="tab-btn" role="tab" data-tab="dual2" aria-controls="panel-dual2"><span class="num">4</span>写对偶·非对称型</button>
+      <button type="button" class="tab-btn" role="tab" data-tab="read" aria-controls="panel-read"><span class="num">5</span>读对偶解</button>
+      <button type="button" class="tab-btn" role="tab" data-tab="inv" aria-controls="panel-inv"><span class="num">6</span>对偶反推原解</button>
+      <button type="button" class="tab-btn" role="tab" data-tab="p24" aria-controls="panel-p24"><span class="num">7</span>P24 自测</button>
+    </div>
+  </div>
+
+  <!-- ===================== 1. 标准化 ===================== -->
+  <section class="panel" id="panel-std" role="tabpanel" aria-label="化标准型例题">
+    <div class="panel-head">
+      <div>
+        <div class="src-tag">5.1 P11–12 · 课件原例</div>
+        <h2>例 1 · 把一般线性规划化成标准型</h2>
+      </div>
+    </div>
+
+    <div class="stepper demo-box" id="std-demo" tabindex="0" aria-label="标准化分步演示">
+      <div class="std-grid">
+        <div class="subcard">
+          <div class="sub-title">原问题</div>
+          <div class="eq-block">
+            <div class="eq" id="std-orig-obj">min z = −x₁ + 2x₂ − 3x₃ + 2x₄</div>
+            <div class="eq">s.t.</div>
+            <div class="eq" id="std-orig-c1">① x₁ + x₂ + x₃ − x₄ ≤ 7</div>
+            <div class="eq" id="std-orig-c2">② x₁ − x₂ + x₃ + x₄ ≥ 2</div>
+            <div class="eq" id="std-orig-c3">③ −3x₁ + x₂ + 2x₃ = −5</div>
+            <div class="eq">x₁ ≥ 0，x₂ ≤ 0，x₃ 无约束，<span id="std-orig-bound">−2 ≤ x₄ ≤ 1</span></div>
+          </div>
+          <div class="var-map" id="std-varmap">代换：x₂ = −x₂′；x₃ = x₃′ − x₃″；x₄ = x₄′ − 2<br>其中 x₂′ ≥ 0，x₃′、x₃″ ≥ 0，且 0 ≤ x₄′ ≤ 3。</div>
+        </div>
+        <div class="subcard live-wrap" id="std-live">
+          <div class="sub-title">逐步生成标准型</div>
+          <div class="std-live" id="std-live-box">
+            <div class="std-placeholder" id="std-placeholder">点“下一步”开始变形<br>每次只处理目标、约束或变量中的一项</div>
+            <div class="std-line" data-line="1">max z′ = x₁ + 2x₂′ + 3x₃′ − 3x₃″ − 2x₄′ <span class="const-hl">+ 4</span></div>
+            <div class="std-line" data-line="2">x₁ − x₂′ + x₃′ − x₃″ − x₄′ + x₅ = 5 <span class="line-tag">① 加松弛 x₅</span></div>
+            <div class="std-line" data-line="3">x₁ + x₂′ + x₃′ − x₃″ + x₄′ − x₆ = 4 <span class="line-tag">② 减剩余 x₆</span></div>
+            <div class="std-line" data-line="4">3x₁ + x₂′ − 2x₃′ + 2x₃″ = 5 <span class="line-tag">③ 同乘 −1</span></div>
+            <div class="std-line" data-line="5">x₄′ + x₇ = 3 <span class="line-tag">x₄′ ≤ 3 配松弛 x₇</span></div>
+            <div class="std-line" data-line="6"><span class="allvar">x₁，x₂′，x₃′，x₃″，x₄′，x₅，x₆，x₇ ≥ 0</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="demo-bar">
+        <div class="step-label" data-step-label>第 1 / 7 步 · 看原题</div>
+        <div class="btn-group">
+          <button type="button" class="btn" data-prev disabled>上一步</button>
+          <button type="button" class="btn primary" data-next>下一步</button>
+          <button type="button" class="btn" data-reset>重置</button>
+        </div>
+      </div>
+      <p class="caption" data-caption aria-live="polite">先看原题：目标是 min；x₂≤0、x₃ 无约束、x₄ 有上下界；约束里还有 ≤、≥ 和负右端。点下一步，一项一项处理。</p>
+    </div>
+
+    <div class="notes-card">
+      <h3>三个最容易丢分的地方</h3>
+      <ul class="tips">
+        <li>目标函数换成 max z′= −z 后，常数项也要跟着变号：本题得到 <b>+4</b>，不能漏。</li>
+        <li>x₄ 是 <b>有界变量</b>：令 x₄′=x₄+2 得到 0≤x₄′≤3，上界 3 必须单独写成约束 x₄′+x₇=3。</li>
+        <li>右端为负的等式先两边同乘 −1，再判断要不要配松弛/剩余变量。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===================== 2. 单纯形 ===================== -->
+  <section class="panel" id="panel-simplex" role="tabpanel" aria-label="单纯形法例题" hidden>
+    <div class="panel-head">
+      <div>
+        <div class="src-tag">5.4 P19–P21 · 每年必考型</div>
+        <h2>例 2 · 用单纯形法求 max z = 2x₁ + 3x₂</h2>
+      </div>
+    </div>
+    <div class="subcard" style="margin-bottom:14px;">
+      <div class="eq-block">
+        <div class="eq">max z = 2x₁ + 3x₂</div>
+        <div class="eq">s.t.　x₁ + 2x₂ ≤ 8，　4x₁ ≤ 16，　4x₂ ≤ 12，　x₁, x₂ ≥ 0</div>
+      </div>
+      <p class="small-note">标准化：三条约束分别加松弛变量 x₃, x₄, x₅，初始基为 (x₃, x₄, x₅)，C_B=(0,0,0)，初始基可行解 (0,0,8,16,12)。本课约定 σⱼ = zⱼ − cⱼ。</p>
+    </div>
+
+    <div class="stepper demo-box" id="simplex-demo" tabindex="0" aria-label="单纯形法分步演示">
+      <div class="simplex-wrap" id="simplex-table"></div>
+      <div class="demo-bar">
+        <div class="step-label" data-step-label>第 1 / 5 步 · 初始表</div>
+        <div class="btn-group">
+          <button type="button" class="btn" data-prev disabled>上一步</button>
+          <button type="button" class="btn primary" data-next>下一步</button>
+          <button type="button" class="btn" data-reset>重置</button>
+        </div>
+      </div>
+      <p class="caption" data-caption aria-live="polite">初始表：C_B=(0,0,0)，z=0，σ=zⱼ−cⱼ=(−2,−3,0,0,0)。</p>
+    </div>
+
+    <div class="result-box">
+      <span class="res-label">最终答案</span><br>
+      <b>x* = (4, 2, 0, 0, 4)ᵀ，原问题 x* = (4, 2)ᵀ，max z = 14（唯一最优解）。</b><br>
+      顺手读对偶：最优表松弛列 σ = (3/2, 1/8, 0) ⇒ <b>y* = (3/2, 1/8, 0)ᵀ</b>，且 w* = 8×(3/2)+16×(1/8)+12×0 = 14 = max z。
+    </div>
+    <div class="notes-card">
+      <h3>换基时盯住这 3 件事</h3>
+      <ul class="tips">
+        <li>换入看 σ：在 σⱼ&lt;0 里选最小的；换出看 θ：只在进基列 aᵢₖ&gt;0 的行里算 bᵢ/aᵢₖ。</li>
+        <li>主元 aₗₖ 要化成 1，同列其余元素（包括 σ 行）一起做初等行变换化成 0。</li>
+        <li>最优判据是全部 σⱼ ≥ 0；非基变量的 σ 全 &gt; 0 才是唯一最优，有非基 σ=0 则是无穷多最优。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===================== 3. 写对偶·对称型 ===================== -->
+  <section class="panel" id="panel-dual1" role="tabpanel" aria-label="写对偶对称型例题" hidden>
+    <div class="panel-head">
+      <div>
+        <div class="src-tag">5.5 P16 · 对称型</div>
+        <h2>例 3 · 给 max、全 ≤ 约束的原问题写对偶</h2>
+      </div>
+    </div>
+
+    <div class="stepper demo-box" id="dual1-demo" tabindex="0" aria-label="对称型写对偶分步演示">
+      <div class="dual-grid">
+        <div class="subcard">
+          <div class="sub-title">原问题（max）</div>
+          <div class="mat-wrap">
+            <table class="mat-tbl" id="dual1-mat">
+              <thead><tr><th>约束 / y</th><th>x₁</th><th>x₂</th><th>b</th><th>类型</th></tr></thead>
+              <tbody>
+                <tr><th>y₁</th><td data-col="1">1</td><td data-col="2">2</td><td data-b>8</td><td><span class="badge le" data-con="1">≤</span></td></tr>
+                <tr><th>y₂</th><td data-col="1">4</td><td data-col="2">0</td><td data-b>16</td><td><span class="badge le" data-con="2">≤</span></td></tr>
+                <tr><th>y₃</th><td data-col="1">0</td><td data-col="2">4</td><td data-b>12</td><td><span class="badge le" data-con="3">≤</span></td></tr>
+                <tr class="cjrow"><th>c<sub>j</sub></th><td data-col="1">2</td><td data-col="2">3</td><td>—</td><td>—</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="sign-chips">
+            <span class="sign-chip" data-var="1">x₁ ≥ 0</span>
+            <span class="sign-chip" data-var="2">x₂ ≥ 0</span>
+          </div>
+          <p class="small-note">max z = 2x₁ + 3x₂；三条约束右端项 b = (8, 16, 12)，全部是“≤”。</p>
+        </div>
+        <div class="subcard dual-builder" id="dual1-builder">
+          <div class="sub-title">对偶问题（min）</div>
+          <div class="dual-wait" data-wait>点“下一步”，从目标函数开始写对偶</div>
+          <div class="dual-lines">
+            <div class="dual-line" data-reveal="1"><span class="dual-math">min w = 8y₁ + 16y₂ + 12y₃</span><span class="dual-why">b → 目标系数</span></div>
+            <div class="dual-sub" data-reveal="2">s.t.</div>
+            <div class="dual-line" data-reveal="2"><span class="dual-math">y₁ + 4y₂ ≥ 2</span><span class="dual-why">x₁ ≥ 0 → ≥</span></div>
+            <div class="dual-line" data-reveal="3"><span class="dual-math">2y₁ + 4y₃ ≥ 3</span><span class="dual-why">x₂ ≥ 0 → ≥</span></div>
+            <div class="dual-line" data-reveal="4"><span class="dual-math">y₁，y₂，y₃ ≥ 0</span><span class="dual-why">原约束全为 ≤</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="demo-bar">
+        <div class="step-label" data-step-label>第 1 / 5 步 · 看原题</div>
+        <div class="btn-group">
+          <button type="button" class="btn" data-prev disabled>上一步</button>
+          <button type="button" class="btn primary" data-next>下一步</button>
+          <button type="button" class="btn" data-reset>重置</button>
+        </div>
+      </div>
+      <p class="caption" data-caption aria-live="polite">先看原问题：max、约束全为 ≤、变量全 ≥0，这是对称型；先给三条约束分别配对偶变量 y₁, y₂, y₃。</p>
+    </div>
+
+    <div class="notes-card">
+      <h3>对称型口诀</h3>
+      <ul class="tips">
+        <li>max 的 ≤ 约束 → 对偶变量 yⱼ ≥ 0；xᵢ ≥ 0 → 对偶约束取 ≥ 型。</li>
+        <li>原右端项 b 变对偶目标系数；原目标系数 c 变对偶右端项；系数矩阵 A 转置成 Aᵀ。</li>
+        <li>检查个数：对偶约束数 = 原变量数；对偶变量数 = 原约束数。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===================== 4. 写对偶·非对称型 ===================== -->
+  <section class="panel" id="panel-dual2" role="tabpanel" aria-label="写对偶非对称型例题" hidden>
+    <div class="panel-head">
+      <div>
+        <div class="src-tag">5.5 P7 · 课件原例</div>
+        <h2>例 4 · 混合约束、混合变量符号的 min 问题写对偶</h2>
+      </div>
+    </div>
+
+    <div class="stepper demo-box" id="dual2-demo" tabindex="0" aria-label="非对称型写对偶分步演示">
+      <div class="dual-grid">
+        <div class="subcard">
+          <div class="sub-title">原问题（min）</div>
+          <div class="mat-wrap">
+            <table class="mat-tbl" id="dual2-mat">
+              <thead><tr><th>约束 / y</th><th>x₁</th><th>x₂</th><th>x₃</th><th>x₄</th><th>b</th><th>类型</th></tr></thead>
+              <tbody>
+                <tr><th>y₁</th><td data-col="1">1</td><td data-col="2">1</td><td data-col="3">−3</td><td data-col="4">1</td><td data-b>5</td><td><span class="badge ge" data-con="1">≥</span></td></tr>
+                <tr><th>y₂</th><td data-col="1">2</td><td data-col="2">0</td><td data-col="3">2</td><td data-col="4">−1</td><td data-b>4</td><td><span class="badge le" data-con="2">≤</span></td></tr>
+                <tr><th>y₃</th><td data-col="1">0</td><td data-col="2">1</td><td data-col="3">1</td><td data-col="4">1</td><td data-b>6</td><td><span class="badge eq" data-con="3">=</span></td></tr>
+                <tr class="cjrow"><th>c<sub>j</sub></th><td data-col="1">2</td><td data-col="2">3</td><td data-col="3">−5</td><td data-col="4">1</td><td>—</td><td>—</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="sign-chips">
+            <span class="sign-chip" data-var="1">x₁ ≤ 0</span>
+            <span class="sign-chip" data-var="2">x₂ ≥ 0</span>
+            <span class="sign-chip" data-var="3">x₃ ≥ 0</span>
+            <span class="sign-chip" data-var="4">x₄ 无约束</span>
+          </div>
+          <p class="small-note">min z = 2x₁ + 3x₂ − 5x₃ + x₄；约束 ①②③ 分别为 ≥、≤、=。</p>
+        </div>
+        <div class="subcard dual-builder" id="dual2-builder">
+          <div class="sub-title">对偶问题（max）</div>
+          <div class="dual-wait" data-wait>点“下一步”，先把 min 改成对偶的 max</div>
+          <div class="dual-lines">
+            <div class="dual-line" data-reveal="1"><span class="dual-math">max w = 5y₁ + 4y₂ + 6y₃</span><span class="dual-why">b → 目标系数</span></div>
+            <div class="dual-sub" data-reveal="2">s.t.</div>
+            <div class="dual-line" data-reveal="2"><span class="dual-math">y₁ + 2y₂ ≥ 2</span><span class="dual-why">x₁ ≤ 0 → ≥</span></div>
+            <div class="dual-line" data-reveal="3"><span class="dual-math">y₁ + y₃ ≤ 3</span><span class="dual-why">x₂ ≥ 0 → ≤</span></div>
+            <div class="dual-line" data-reveal="4"><span class="dual-math">−3y₁ + 2y₂ + y₃ ≤ −5</span><span class="dual-why">x₃ ≥ 0 → ≤</span></div>
+            <div class="dual-line" data-reveal="5"><span class="dual-math">y₁ − y₂ + y₃ = 1</span><span class="dual-why">x₄ 无约束 → =</span></div>
+            <div class="dual-line" data-reveal="6"><span class="dual-math">y₁ ≥ 0，y₂ ≤ 0，y₃ 无约束</span><span class="dual-why">①≥ ②≤ ③=</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="demo-bar">
+        <div class="step-label" data-step-label>第 1 / 7 步 · 看原题</div>
+        <div class="btn-group">
+          <button type="button" class="btn" data-prev disabled>上一步</button>
+          <button type="button" class="btn primary" data-next>下一步</button>
+          <button type="button" class="btn" data-reset>重置</button>
+        </div>
+      </div>
+      <p class="caption" data-caption aria-live="polite">原问题是 min，而且约束有 ≥、≤、= 三种，变量有 ≤0、≥0、无约束。先给三条约束配 y₁, y₂, y₃。</p>
+    </div>
+
+    <div class="notes-card">
+      <h3>非对称型的符号对应（最容易反）</h3>
+      <ul class="tips">
+        <li>原问题 min → 对偶 max；原约束 ≥/≤/= → yⱼ ≥0 / ≤0 / 无约束。</li>
+        <li>原变量 xᵢ ≤0 / ≥0 / 无约束 → 对偶第 i 条约束 ≥ / ≤ / =（刚好与 max 型相反）。</li>
+        <li>先逐列转置写左端，再看原变量符号定不等号方向，最后代 cᵢ 作右端。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===================== 5. 读对偶解 ===================== -->
+  <section class="panel" id="panel-read" role="tabpanel" aria-label="从最优表读对偶解" hidden>
+    <div class="panel-head">
+      <div>
+        <div class="src-tag">5.5 P17 · 必考“表格题”</div>
+        <h2>例 5 · 从最优单纯形表直接读原解与对偶解</h2>
+      </div>
+    </div>
+    <p>还是例 2 的那张最终表：<b>原问题最优解看 b 列，对偶最优解看松弛变量 x₃, x₄, x₅ 下面的 σ 行。</b></p>
+
+    <div class="stepper demo-box" id="read-demo" tabindex="0" aria-label="从最优表读对偶解分步演示">
+      <div class="simplex-wrap">
+        <table class="simplex read-table" id="read-table">
+          <thead>
+            <tr><th>C<sub>B</sub></th><th>X<sub>B</sub></th><th>b</th><th>x₁</th><th>x₂</th><th class="slack-head">x₃</th><th class="slack-head">x₄</th><th class="slack-head">x₅</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>2</td><td class="xb-cell">x₁</td><td class="col-b-cell">4</td><td>1</td><td>0</td><td>0</td><td>1/4</td><td>0</td></tr>
+            <tr><td>0</td><td class="xb-cell">x₅</td><td class="col-b-cell">4</td><td>0</td><td>0</td><td>−2</td><td>1/2</td><td>1</td></tr>
+            <tr><td>3</td><td class="xb-cell">x₂</td><td class="col-b-cell">2</td><td>0</td><td>1</td><td>1/2</td><td>−1/8</td><td>0</td></tr>
+            <tr class="zrow"><td style="text-align:left;padding-left:10px;" colspan="3">z = 14</td><td>0</td><td>0</td><td class="slack-sigma">3/2</td><td class="slack-sigma">1/8</td><td class="slack-sigma">0</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="demo-bar">
+        <div class="step-label" data-step-label>第 1 / 3 步 · 原问题解看 b 列</div>
+        <div class="btn-group">
+          <button type="button" class="btn" data-prev disabled>上一步</button>
+          <button type="button" class="btn primary" data-next>下一步</button>
+          <button type="button" class="btn" data-reset>重置</button>
+        </div>
+      </div>
+      <p class="caption" data-caption aria-live="polite">先读原问题最优解：看 b 列。</p>
+      <div class="result-box read-result" id="read-result">
+        <span class="res-label">对偶最优解</span><br>
+        <b>y* = (3/2, 1/8, 0)ᵀ</b>；对偶最优值<br>
+        w* = 8×(3/2) + 16×(1/8) + 12×0 = 12 + 2 + 0 = <b>14 = max z</b>（强对偶定理成立）。
+      </div>
+    </div>
+
+    <div class="notes-card">
+      <h3>一句话记牢</h3>
+      <ul class="tips">
+        <li>原问题基变量取值看 <b>b 列</b>，非基变量全取 0；去掉松弛变量才得到原问题 x*。</li>
+        <li>对偶最优解直接看 <b>最初加入的松弛变量下方 σ 行</b>（仅限 max、原约束全 ≤、x≥0 的标准型）。</li>
+        <li>读完用 w* = bᵀy* 验算，结果应等于 max z，这是检查符号有没有写反的好办法。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===================== 6. 对偶反推原解 ===================== -->
+  <section class="panel" id="panel-inv" role="tabpanel" aria-label="由对偶最优解反推原问题最优解" hidden>
+    <div class="panel-head">
+      <div>
+        <div class="src-tag">5.5 P13 · 对偶理论应用</div>
+        <h2>例 6 · 已知对偶最优解，反推原问题最优解</h2>
+      </div>
+    </div>
+
+    <div class="stepper demo-box" id="inv-demo" tabindex="0" aria-label="由对偶解反推原解分步演示">
+      <div class="inv-grid">
+        <div class="subcard">
+          <div class="sub-title">原问题（max）</div>
+          <div class="eq-block">
+            <div class="eq inv-obj">max z = 2x₁ + x₂ + 5x₃ + 6x₄</div>
+            <div class="eq">s.t.</div>
+            <div class="eq inv-p" id="inv-p1">① 2x₁ + x₃ + x₄ ≤ 8 <span class="y-tag">y₁</span></div>
+            <div class="eq inv-p" id="inv-p2">② 2x₁ + 2x₂ + x₃ + 2x₄ ≤ 12 <span class="y-tag">y₂</span></div>
+            <div class="eq">x₁, x₂, x₃, x₄ ≥ 0</div>
+          </div>
+          <div class="given" id="inv-given">已知对偶最优解：<b>y₁* = 4，y₂* = 1</b></div>
+        </div>
+        <div class="subcard">
+          <div class="sub-title">对偶问题（min）</div>
+          <div class="eq-block">
+            <div class="eq inv-d-obj">min w = 8y₁ + 12y₂</div>
+            <div class="eq">s.t.</div>
+            <div class="eq inv-d" id="inv-d1">2y₁ + 2y₂ ≥ 2 <span class="x-tag">x₁</span></div>
+            <div class="eq inv-d" id="inv-d2">2y₂ ≥ 1 <span class="x-tag">x₂</span></div>
+            <div class="eq inv-d" id="inv-d3">y₁ + y₂ ≥ 5 <span class="x-tag">x₃</span></div>
+            <div class="eq inv-d" id="inv-d4">y₁ + 2y₂ ≥ 6 <span class="x-tag">x₄</span></div>
+            <div class="eq">y₁, y₂ ≥ 0</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="inv-log" id="inv-log">
+        <div class="log-line" data-step="1">强对偶：<b>w* = 8×4 + 12×1 = 44 ⇒ z* = 44</b></div>
+        <div class="log-line" data-step="2">y₁*=4&gt;0、y₂*=1&gt;0 ⇒ 原问题两条约束都取等号（互补松弛）</div>
+        <div class="log-line" data-step="3">代入 y* 检查对偶约束：① 10&gt;2 ⇒ <b>x₁=0</b>；② 2&gt;1 ⇒ <b>x₂=0</b>；③④ 取等</div>
+        <div class="log-line" data-step="4">代回：x₃+x₄=8，x₃+2x₄=12 ⇒ <b>x₄=4，x₃=4</b></div>
+        <div class="log-line" data-step="5">验算：z*=5×4+6×4=44=w* ✓，且 x*≥0、约束满足</div>
+      </div>
+
+      <div class="result-box read-result inv-result" id="inv-result">
+        <span class="res-label">原问题最优解</span><br>
+        <b>x* = (0, 0, 4, 4)ᵀ，max z = 44</b>
+      </div>
+
+      <div class="demo-bar">
+        <div class="step-label" data-step-label>第 1 / 6 步 · 看已知条件</div>
+        <div class="btn-group">
+          <button type="button" class="btn" data-prev disabled>上一步</button>
+          <button type="button" class="btn primary" data-next>下一步</button>
+          <button type="button" class="btn" data-reset>重置</button>
+        </div>
+      </div>
+      <p class="caption" data-caption aria-live="polite">已知对偶最优解 y*=(4,1)，先看左右两边的原问题与对偶问题。</p>
+    </div>
+
+    <div class="notes-card">
+      <h3>互补松弛的两条用法</h3>
+      <ul class="tips">
+        <li>yⱼ* &gt; 0 ⇒ 原问题第 j 条约束取等号；原问题第 j 条约束严格不等（松弛量 &gt; 0） ⇒ yⱼ* = 0。</li>
+        <li>对偶第 i 条约束严格不等 ⇒ xᵢ* = 0；xᵢ* &gt; 0 ⇒ 对偶第 i 条约束取等号。</li>
+        <li>先靠 y* 判断哪些原约束取等，再靠对偶约束的“严格不等”判断哪些 xᵢ 必为 0，方程就够解了。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===================== 7. P24 自测 ===================== -->
+  <section class="panel" id="panel-p24" role="tabpanel" aria-label="P24 自测单纯形题" hidden>
+    <div class="panel-head">
+      <div>
+        <div class="src-tag">5.4 P24 · 自测主观题（10 分）</div>
+        <h2>例 7 · 用单纯形法求解，并判断唯一最优还是无穷多最优</h2>
+      </div>
+    </div>
+    <div class="subcard" style="margin-bottom:14px;">
+      <div class="eq-block">
+        <div class="eq">max z = 4x₁ + x₂</div>
+        <div class="eq">s.t.　−x₁ + 2x₂ ≤ 4，　2x₁ + 3x₂ ≤ 12，　x₁ − x₂ ≤ 3，　x₁, x₂ ≥ 0</div>
+      </div>
+      <p class="small-note">加松弛变量 x₃, x₄, x₅，初始基 (x₃, x₄, x₅)，C_B=(0,0,0)。注意第一行进基列系数为负时，θᵢ 不参与比较。</p>
+    </div>
+
+    <div class="stepper demo-box" id="p24-demo" tabindex="0" aria-label="P24 自测题分步演示">
+      <div class="simplex-wrap" id="p24-table"></div>
+      <div class="demo-bar">
+        <div class="step-label" data-step-label>第 1 / 3 步 · 初始表</div>
+        <div class="btn-group">
+          <button type="button" class="btn" data-prev disabled>上一步</button>
+          <button type="button" class="btn primary" data-next>下一步</button>
+          <button type="button" class="btn" data-reset>重置</button>
+        </div>
+      </div>
+      <p class="caption" data-caption aria-live="polite">初始表：σ=(−4,−1,0,0,0)，x₁ 进基；计算 θ 时注意负系数不参与。</p>
+    </div>
+
+    <div class="result-box">
+      <span class="res-label">最终答案</span><br>
+      <b>x₁ = 21/5 = 4.2，x₂ = 6/5 = 1.2，max z = 18；唯一最优解。</b><br>
+      唯一性判断：最终非基变量 x₄, x₅ 的 σ 分别为 1、2，均严格大于 0。
+    </div>
+    <div class="notes-card">
+      <h3>这道题的两个坑</h3>
+      <ul class="tips">
+        <li>选换出变量时，x₃ 行在 x₁ 列是 −1（≤0），按规则 <b>θ 不算</b>，不能把它写成 −4 去比大小。</li>
+        <li>最优表里 x₃ 仍是基变量，非基变量是 x₄,x₅；它们的 σ 都 &gt;0，所以是唯一最优而不是无穷多最优。</li>
+      </ul>
+    </div>
+  </section>
+
+  <p class="small-note" style="text-align:center;margin-top:16px;">按周一《线性规划·今日通关》整理 · 7 道例题均可离线打开使用 · 例题数据来自课堂讲义。</p>
+</main>
+
+<script>
+(function(){
+  try{
+    /* ---------- Tabs ---------- */
+    var tabButtons = Array.prototype.slice.call(document.querySelectorAll('.tab-btn'));
+    var panels = Array.prototype.slice.call(document.querySelectorAll('.panel'));
+
+    function showTab(id){
+      var exists = panels.some(function(p){ return p.id === 'panel-' + id; });
+      if(!exists) id = 'simplex';
+      panels.forEach(function(p){ p.hidden = (p.id !== 'panel-' + id); });
+      tabButtons.forEach(function(btn){
+        var on = (btn.getAttribute('data-tab') === id);
+        btn.classList.toggle('active', on);
+        btn.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+    }
+
+    tabButtons.forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var id = btn.getAttribute('data-tab');
+        showTab(id);
+        if(window.history && history.replaceState){ history.replaceState(null, '', '#' + id); }
+        window.scrollTo(0, 0);
+      });
+    });
+
+    var initialTab = (location.hash || '').replace('#', '') || 'simplex';
+    showTab(initialTab);
+
+    /* ---------- Shared stepper ---------- */
+    function initStepper(rootId, stages, renderFn){
+      var root = document.getElementById(rootId);
+      if(!root) return null;
+      var label = root.querySelector('[data-step-label]');
+      var caption = root.querySelector('[data-caption]');
+      var prev = root.querySelector('[data-prev]');
+      var next = root.querySelector('[data-next]');
+      var reset = root.querySelector('[data-reset]');
+      if(!label || !caption || !prev || !next || !reset) return null;
+      var cur = 0;
+
+      function paint(animate){
+        var st = stages[cur];
+        label.textContent = '第 ' + (cur + 1) + ' / ' + stages.length + ' 步 · ' + st.name;
+        caption.innerHTML = st.caption;
+        if(renderFn) renderFn(cur, st, animate);
+        prev.disabled = (cur === 0);
+        next.disabled = (cur === stages.length - 1);
+        next.textContent = (cur === stages.length - 1) ? '已完成' : '下一步';
+      }
+
+      function go(n, animate){
+        if(n < 0) n = 0;
+        if(n > stages.length - 1) n = stages.length - 1;
+        if(n === cur) return;
+        cur = n;
+        paint(animate);
+      }
+
+      next.addEventListener('click', function(){ go(cur + 1, true); });
+      prev.addEventListener('click', function(){ go(cur - 1, true); });
+      reset.addEventListener('click', function(){ cur = 0; paint(true); });
+      root.addEventListener('keydown', function(e){
+        if(e.key === 'ArrowRight'){ e.preventDefault(); go(cur + 1, true); }
+        else if(e.key === 'ArrowLeft'){ e.preventDefault(); go(cur - 1, true); }
+      });
+      paint(false);
+      return { go: go, reset: function(){ cur = 0; paint(true); }, get index(){ return cur; } };
+    }
+
+    /* =========================================================
+       1) 标准化
+       ========================================================= */
+    var stdStages = [
+      {
+        name: '看原题',
+        caption: '先看原题：目标是 min；x₂≤0、x₃ 无约束、x₄ 有上下界；约束里还有 ≤、≥ 和负右端。点下一步，一项一项处理。'
+      },
+      {
+        name: '目标与变量替换',
+        caption: '令 z′ = −z，x₂ = −x₂′，x₃ = x₃′ − x₃″，x₄ = x₄′ − 2（0 ≤ x₄′ ≤ 3）。代入目标函数，常数项 −4 变成 +4，得到 <strong>max z′ = x₁ + 2x₂′ + 3x₃′ − 3x₃″ − 2x₄′ + 4</strong>。'
+      },
+      {
+        name: '处理约束①',
+        caption: '把变量替换代入约束①，并把常数 +2 移到右边，≤ 7 变成 ≤ 5；≤ 约束左边加松弛变量 x₅，得到 <strong>x₁ − x₂′ + x₃′ − x₃″ − x₄′ + x₅ = 5</strong>。'
+      },
+      {
+        name: '处理约束②',
+        caption: '把变量替换代入约束②，常数 −2 移到右边，≥ 2 变成 ≥ 4；≥ 约束左边减剩余变量 x₆，得到 <strong>x₁ + x₂′ + x₃′ − x₃″ + x₄′ − x₆ = 4</strong>。'
+      },
+      {
+        name: '处理约束③（右端变正）',
+        caption: '约束③代入后为 −3x₁ − x₂′ + 2x₃′ − 2x₃″ = −5，右端为负；两边同乘 −1，得到 <strong>3x₁ + x₂′ − 2x₃′ + 2x₃″ = 5</strong>。'
+      },
+      {
+        name: '有界变量 x₄ 单独加约束',
+        caption: '有界变量不能只写在范围里：x₄′ = x₄ + 2 给出 0 ≤ x₄′ ≤ 3，要把上界单独写成约束 x₄′ ≤ 3，再配松弛变量 x₇，得到 <strong>x₄′ + x₇ = 3</strong>。'
+      },
+      {
+        name: '完成标准型',
+        caption: '最后补上所有变量 ≥0。四个要求全部满足：<strong>max、约束全为 =、右端 b ≥ 0、变量全 ≥ 0</strong>。别忘了目标函数里的常数项 <strong>+4</strong>。'
+      }
+    ];
+    var stdFocus = [
+      [],
+      ['std-orig-obj', 'std-varmap'],
+      ['std-orig-c1'],
+      ['std-orig-c2'],
+      ['std-orig-c3'],
+      ['std-orig-bound'],
+      []
+    ];
+    function stdRender(cur, st, animate){
+      ['std-orig-obj','std-varmap','std-orig-c1','std-orig-c2','std-orig-c3','std-orig-bound'].forEach(function(id){
+        var el = document.getElementById(id);
+        if(el) el.classList.toggle('focus', stdFocus[cur].indexOf(id) !== -1);
+      });
+      var root = document.getElementById('std-demo');
+      if(!root) return;
+      root.querySelectorAll('.std-line').forEach(function(el){
+        var idx = Number(el.getAttribute('data-line'));
+        var show = cur >= idx;
+        el.classList.toggle('show', show);
+        el.classList.remove('fresh');
+        if(show && animate && cur === idx){
+          void el.offsetWidth;
+          el.classList.add('fresh');
+        }
+      });
+      var ph = document.getElementById('std-placeholder');
+      if(ph) ph.style.display = (cur === 0) ? 'flex' : 'none';
+      var live = document.getElementById('std-live');
+      if(live) live.classList.toggle('complete', cur === stdStages.length - 1);
+    }
+    initStepper('std-demo', stdStages, stdRender);
+
+    /* =========================================================
+       2) 单纯形 & 7) P24：共用 tableau 渲染
+       ========================================================= */
+    function renderSimplexTable(container, st, animate){
+      if(!container) return;
+      var enter = (typeof st.enter === 'number') ? st.enter : -1;
+      var leave = (typeof st.leave === 'number') ? st.leave : -1;
+      var readMode = (st.mode === 'read');
+      var html = '<table class="simplex' + (st.optimal ? ' is-optimal' : '') + '">';
+      html += '<thead>';
+      html += '<tr class="cjrow"><td colspan="3">c<sub>j</sub> →</td>';
+      st.cj.forEach(function(v, ci){
+        html += '<td class="' + (ci === enter ? 'col-enter' : '') + '">' + v + '</td>';
+      });
+      html += '<td class="theta-col">' + (st.topRight || '') + '</td></tr>';
+      html += '<tr><th>C<sub>B</sub></th><th>X<sub>B</sub></th><th>b</th>';
+      st.vars.forEach(function(v, ci){
+        var tag = (ci === enter) ? '<span class="tag-enter">进</span>' : '';
+        html += '<th class="' + (ci === enter ? 'col-enter' : '') + '">' + v + tag + '</th>';
+      });
+      html += '<th class="theta-col">θ<sub>i</sub></th></tr></thead><tbody>';
+
+      st.rows.forEach(function(r, ri){
+        var isLeave = (ri === leave);
+        var rowCls = isLeave ? ' row-leave' : '';
+        var xbCls = 'xb-cell' + rowCls;
+        var xbTxt = r.xb + (isLeave ? '<span class="tag-leave">出</span>' : '');
+        html += '<tr>';
+        html += '<td class="' + rowCls.trim() + '">' + r.cb + '</td>';
+        html += '<td class="' + xbCls.trim() + '">' + xbTxt + '</td>';
+        html += '<td class="' + (rowCls + (readMode ? ' sol-b' : '')).trim() + '">' + r.b + '</td>';
+        r.vals.forEach(function(v, ci){
+          var cls = rowCls + (ci === enter ? ' col-enter' : '');
+          var txt = v;
+          if(isLeave && ci === enter){
+            cls += ' pivot-cell';
+            txt = '[' + v + ']';
+          }
+          html += '<td class="' + cls.trim() + '">' + txt + '</td>';
+        });
+        var thetaCls = 'theta-col' + (isLeave ? ' theta-min' : '');
+        html += '<td class="' + thetaCls + '">' + r.theta + '</td>';
+        html += '</tr>';
+      });
+
+      html += '<tr class="zrow"><td colspan="3">z = ' + st.z + '</td>';
+      st.sigma.forEach(function(v, ci){
+        var neg = (v.indexOf('−') !== -1 || v.indexOf('-') !== -1);
+        var cls = '';
+        if(st.optimal) cls = 'sigma-ok';
+        else if(neg) cls = 'sigma-neg';
+        if(readMode && ci >= 2) cls = 'dual-sig';
+        html += '<td class="' + cls + '">' + v + '</td>';
+      });
+      html += '<td class="theta-col">σ<sub>j</sub></td></tr>';
+      html += '</tbody></table>';
+
+      container.innerHTML = html;
+      if(animate){
+        var tbl = container.querySelector('table');
+        if(tbl){
+          void tbl.offsetWidth;
+          tbl.classList.add('tbl-anim');
+        }
+      }
+    }
+
+    var simplexVars = ['x₁','x₂','x₃','x₄','x₅'];
+    var simplexCJ = ['2','3','0','0','0'];
+    var simplexStages = [
+      {
+        name: '初始表',
+        cj: simplexCJ, vars: simplexVars, enter: 1, leave: 2,
+        rows: [
+          { cb: '0', xb: 'x₃', b: '8',  vals: ['1','2','1','0','0'], theta: '4' },
+          { cb: '0', xb: 'x₄', b: '16', vals: ['4','0','0','1','0'], theta: '—' },
+          { cb: '0', xb: 'x₅', b: '12', vals: ['0','4','0','0','1'], theta: '3 ←最小' }
+        ],
+        z: '0', sigma: ['−2','−3','0','0','0'], optimal: false,
+        caption: '初始表：C<sub>B</sub>=(0,0,0)，z=0，σ=z<sub>j</sub>−c<sub>j</sub>=(−2,−3,0,0,0)。<strong>x₂ 的 σ=−3 最小 → x₂ 进基</strong>；θ：x₃ 行 8/2=4，x₅ 行 12/4=3 最小 → <strong>x₅ 出基</strong>；主元是第 3 行 x₂ 列的 <strong>[4]</strong>。'
+      },
+      {
+        name: '第 1 次迭代',
+        cj: simplexCJ, vars: simplexVars, enter: 0, leave: 0,
+        rows: [
+          { cb: '0', xb: 'x₃', b: '2',  vals: ['1','0','1','0','−1/2'], theta: '2 ←最小' },
+          { cb: '0', xb: 'x₄', b: '16', vals: ['4','0','0','1','0'], theta: '4' },
+          { cb: '3', xb: 'x₂', b: '3',  vals: ['0','1','0','0','1/4'], theta: '—' }
+        ],
+        z: '9', sigma: ['−2','0','0','0','3/4'], optimal: false,
+        caption: '以 [4] 为主元旋转（第 3 行 ÷4，再把 x₂ 列其余元素消成 0）：x₂ 进基、x₅ 出基，得到第 1 次迭代，<strong>z=9，σ=(−2,0,0,0,3/4)</strong>。只有 σ₁=−2&lt;0 → <strong>x₁ 进基</strong>；θ：x₃ 行 2/1=2 最小，x₄ 行 16/4=4 → <strong>x₃ 出基</strong>，主元 <strong>[1]</strong>。'
+      },
+      {
+        name: '第 2 次迭代',
+        cj: simplexCJ, vars: simplexVars, enter: 4, leave: 1,
+        rows: [
+          { cb: '2', xb: 'x₁', b: '2', vals: ['1','0','1','0','−1/2'], theta: '—' },
+          { cb: '0', xb: 'x₄', b: '8', vals: ['0','0','−4','1','2'], theta: '4 ←最小' },
+          { cb: '3', xb: 'x₂', b: '3', vals: ['0','1','0','0','1/4'], theta: '12' }
+        ],
+        z: '13', sigma: ['0','0','2','0','−1/4'], optimal: false,
+        caption: '以 [1] 为主元旋转：x₁ 进基、x₃ 出基，得到第 2 次迭代，<strong>z=13，σ=(0,0,2,0,−1/4)</strong>。σ₅=−1/4&lt;0 → <strong>x₅ 进基</strong>；θ：x₄ 行 8/2=4 最小，x₂ 行 3÷(1/4)=12 → <strong>x₄ 出基</strong>，主元 <strong>[2]</strong>。'
+      },
+      {
+        name: '达到最优',
+        cj: simplexCJ, vars: simplexVars, enter: -1, leave: -1,
+        rows: [
+          { cb: '2', xb: 'x₁', b: '4', vals: ['1','0','0','1/4','0'], theta: '—' },
+          { cb: '0', xb: 'x₅', b: '4', vals: ['0','0','−2','1/2','1'], theta: '—' },
+          { cb: '3', xb: 'x₂', b: '2', vals: ['0','1','1/2','−1/8','0'], theta: '—' }
+        ],
+        z: '14', sigma: ['0','0','3/2','1/8','0'], optimal: true,
+        caption: '以 [2] 为主元旋转：x₅ 进基、x₄ 出基，得到最优表：<strong>z=14，σ=(0,0,3/2,1/8,0)</strong>，全部 σ<sub>j</sub> ≥ 0，停止。非基变量 x₃,x₄ 的 σ 都 &gt; 0 ⇒ <strong>唯一最优解：x₁=4，x₂=2，max z=14</strong>。'
+      },
+      {
+        name: '读答案',
+        cj: simplexCJ, vars: simplexVars, enter: -1, leave: -1, mode: 'read',
+        rows: [
+          { cb: '2', xb: 'x₁', b: '4', vals: ['1','0','0','1/4','0'], theta: '—' },
+          { cb: '0', xb: 'x₅', b: '4', vals: ['0','0','−2','1/2','1'], theta: '—' },
+          { cb: '3', xb: 'x₂', b: '2', vals: ['0','1','1/2','−1/8','0'], theta: '—' }
+        ],
+        z: '14', sigma: ['0','0','3/2','1/8','0'], optimal: true,
+        caption: '读表：<strong>b 列</strong>给出基变量 x₁=4，x₅=4，x₂=2，非基 x₃=x₄=0 ⇒ 原问题 x*=(4,2)ᵀ；<strong>松弛变量 x₃,x₄,x₅ 下方的 σ=(3/2,1/8,0)</strong> 就是 y*。验算 w*=8×(3/2)+16×(1/8)+12×0=14=max z。'
+      }
+    ];
+    initStepper('simplex-demo', simplexStages, function(cur, st, animate){
+      renderSimplexTable(document.getElementById('simplex-table'), st, animate);
+    });
+
+    var p24CJ = ['4','1','0','0','0'];
+    var p24Stages = [
+      {
+        name: '初始表',
+        cj: p24CJ, vars: simplexVars, enter: 0, leave: 2,
+        rows: [
+          { cb: '0', xb: 'x₃', b: '4',  vals: ['−1','2','1','0','0'], theta: '—' },
+          { cb: '0', xb: 'x₄', b: '12', vals: ['2','3','0','1','0'], theta: '6' },
+          { cb: '0', xb: 'x₅', b: '3',  vals: ['1','−1','0','0','1'], theta: '3 ←最小' }
+        ],
+        z: '0', sigma: ['−4','−1','0','0','0'], optimal: false,
+        caption: '初始表：基变量 x₃,x₄,x₅，z=0，σ=(−4,−1,0,0,0)。<strong>σ₁=−4 最小 → x₁ 进基</strong>；θ：x₄ 行 12/2=6，x₅ 行 3/1=3；<strong>x₃ 行在 x₁ 列系数是 −1≤0，不参与 θ</strong>（记 —）→ <strong>x₅ 出基</strong>，主元 <strong>[1]</strong>。'
+      },
+      {
+        name: '第 1 次迭代',
+        cj: p24CJ, vars: simplexVars, enter: 1, leave: 1,
+        rows: [
+          { cb: '0', xb: 'x₃', b: '7', vals: ['0','1','1','0','1'], theta: '7' },
+          { cb: '0', xb: 'x₄', b: '6', vals: ['0','5','0','1','−2'], theta: '6/5 ←最小' },
+          { cb: '4', xb: 'x₁', b: '3', vals: ['1','−1','0','0','1'], theta: '—' }
+        ],
+        z: '12', sigma: ['0','−5','0','0','4'], optimal: false,
+        caption: '以 [1] 为主元旋转：x₁ 进基、x₅ 出基，得到 z=12，<strong>σ=(0,−5,0,0,4)</strong>。σ₂=−5&lt;0 → <strong>x₂ 进基</strong>；θ：x₃ 行 7/1=7，x₄ 行 6/5 最小 → <strong>x₄ 出基</strong>，主元 <strong>[5]</strong>。'
+      },
+      {
+        name: '最优表',
+        cj: p24CJ, vars: simplexVars, enter: -1, leave: -1,
+        rows: [
+          { cb: '4', xb: 'x₁', b: '21/5', vals: ['1','0','0','1/5','3/5'], theta: '—' },
+          { cb: '1', xb: 'x₂', b: '6/5',  vals: ['0','1','0','1/5','−2/5'], theta: '—' },
+          { cb: '0', xb: 'x₃', b: '29/5', vals: ['0','0','1','−1/5','7/5'], theta: '—' }
+        ],
+        z: '18', sigma: ['0','0','0','1','2'], optimal: true,
+        caption: '以 [5] 为主元旋转：x₂ 进基、x₄ 出基，得到 <strong>z=18，σ=(0,0,0,1,2)</strong>，全部 σ<sub>j</sub> ≥ 0。非基变量 x₄,x₅ 的 σ 都 &gt; 0 ⇒ <strong>唯一最优解：x₁=21/5=4.2，x₂=6/5=1.2，max z=18</strong>。'
+      }
+    ];
+    initStepper('p24-demo', p24Stages, function(cur, st, animate){
+      renderSimplexTable(document.getElementById('p24-table'), st, animate);
+    });
+
+    /* =========================================================
+       3 & 4) 写对偶
+       ========================================================= */
+    function dualRender(rootId, stages){
+      return function(cur, st, animate){
+        var root = document.getElementById(rootId);
+        if(!root) return;
+        root.querySelectorAll('.dual-line, .dual-sub').forEach(function(el){
+          var reveal = Number(el.getAttribute('data-reveal') || 0);
+          var show = cur >= reveal;
+          el.classList.toggle('show', show);
+          el.classList.remove('fresh');
+          if(show && animate && cur === reveal && reveal > 0){
+            void el.offsetWidth;
+            el.classList.add('fresh');
+          }
+        });
+        root.querySelectorAll('[data-wait]').forEach(function(el){ el.style.display = (cur === 0) ? 'flex' : 'none'; });
+
+        root.querySelectorAll('.mat-tbl td, .mat-tbl th, .badge, .sign-chip').forEach(function(el){ el.classList.remove('hl'); });
+        var sel = [];
+        if(st.focus){
+          if(st.focus.b) sel.push('[data-b]');
+          if(st.focus.col) sel.push('[data-col="' + st.focus.col + '"]', '[data-var="' + st.focus.col + '"]');
+          if(st.focus.signs) sel.push('[data-con]', '.sign-chip');
+        }
+        if(sel.length){
+          root.querySelectorAll(sel.join(',')).forEach(function(el){ el.classList.add('hl'); });
+        }
+        var builder = root.querySelector('.dual-builder');
+        if(builder) builder.classList.toggle('complete', cur === stages.length - 1);
+      };
+    }
+
+    var dual1Stages = [
+      { name: '看原题', focus: {}, caption: '先看原问题：max、约束全为 ≤、变量全 ≥0，这是对称型；先给三条约束分别配对偶变量 y₁、y₂、y₃。' },
+      { name: '写对偶目标', focus: { b: true }, caption: '方向取反 max → min；原右端项 b=(8,16,12) 变成对偶目标系数：<strong>min w = 8y₁ + 16y₂ + 12y₃</strong>。' },
+      { name: '对偶约束① ← x₁', focus: { col: 1 }, caption: '看原变量 x₁ 那一列 (1,4,0)，转置成第一条对偶约束，右端用 c₁=2；x₁ ≥ 0 对应 ≥ 型：<strong>y₁ + 4y₂ ≥ 2</strong>。' },
+      { name: '对偶约束② ← x₂', focus: { col: 2 }, caption: '看原变量 x₂ 那一列 (2,0,4)，转置成第二条对偶约束，右端用 c₂=3；x₂ ≥ 0 对应 ≥ 型：<strong>2y₁ + 4y₃ ≥ 3</strong>。' },
+      { name: '定符号 · 完成', focus: { signs: true }, caption: '原约束全是 ≤ 型 ⇒ 对偶变量 y₁,y₂,y₃ ≥ 0；原变量全 ≥0 ⇒ 对偶约束全取 ≥ 型。检查：对偶约束 2 条＝原变量 2 个；对偶变量 3 个＝原约束 3 条，完成。' }
+    ];
+    initStepper('dual1-demo', dual1Stages, dualRender('dual1-demo', dual1Stages));
+
+    var dual2Stages = [
+      { name: '看原题', focus: {}, caption: '原问题是 min，且约束有 ≥、≤、= 三种，变量有 ≤0、≥0、无约束。先给三条约束配 y₁、y₂、y₃，后面逐个看变量定约束方向。' },
+      { name: '写对偶目标', focus: { b: true }, caption: '原问题 min → 对偶 max；原右端项 b=(5,4,6) 变成对偶目标系数：<strong>max w = 5y₁ + 4y₂ + 6y₃</strong>。' },
+      { name: '对偶约束① ← x₁', focus: { col: 1 }, caption: '看 x₁ 列 (1,2,0) 转置得 y₁+2y₂，右端用 c₁=2；因为 <strong>x₁ ≤ 0 → 对偶约束取 ≥ 型</strong>：y₁ + 2y₂ ≥ 2。' },
+      { name: '对偶约束② ← x₂', focus: { col: 2 }, caption: '看 x₂ 列 (1,0,1) 转置得 y₁+y₃，右端用 c₂=3；因为 <strong>x₂ ≥ 0 → 对偶约束取 ≤ 型</strong>：y₁ + y₃ ≤ 3。' },
+      { name: '对偶约束③ ← x₃', focus: { col: 3 }, caption: '看 x₃ 列 (−3,2,1) 转置得 −3y₁+2y₂+y₃，右端用 c₃=−5；因为 x₃ ≥ 0 → ≤ 型：<strong>−3y₁ + 2y₂ + y₃ ≤ −5</strong>。' },
+      { name: '对偶约束④ ← x₄', focus: { col: 4 }, caption: '看 x₄ 列 (1,−1,1) 转置得 y₁−y₂+y₃，右端用 c₄=1；因为 <strong>x₄ 无约束 → 对偶约束取 = 型</strong>：y₁ − y₂ + y₃ = 1。' },
+      { name: '定变量符号 · 完成', focus: { signs: true }, caption: '最后定对偶变量符号：原约束 ① 是 ≥ → y₁ ≥ 0；② 是 ≤ → y₂ ≤ 0；③ 是 = → y₃ 无约束。个数核对：4 条对偶约束＝4 个原变量，3 个对偶变量＝3 条原约束。' }
+    ];
+    initStepper('dual2-demo', dual2Stages, dualRender('dual2-demo', dual2Stages));
+
+    /* =========================================================
+       5) 读对偶解
+       ========================================================= */
+    var readStages = [
+      {
+        name: '原问题解看 b 列',
+        caption: '先读原问题最优解：看 <strong>b 列</strong>。基变量 x₁=4，x₅=4，x₂=2，非基变量 x₃=x₄=0；去掉松弛变量 x₅ 后，原问题最优解 <strong>x*=(4,2)ᵀ</strong>，max z=14。'
+      },
+      {
+        name: '对偶解看松弛列 σ',
+        caption: '对偶最优解藏在<strong>松弛变量 x₃,x₄,x₅ 下面的 σ 行</strong>：σ₃=3/2，σ₄=1/8，σ₅=0，直接读出 <strong>y*=(3/2, 1/8, 0)ᵀ</strong>。'
+      },
+      {
+        name: '强对偶验算',
+        caption: '验算：w* = 8×(3/2) + 16×(1/8) + 12×0 = 12 + 2 + 0 = <strong>14 = max z</strong>。两边相等，读表正确；这组 y* 也与原问题 x* 满足互补松弛。'
+      }
+    ];
+    function readRender(cur, st, animate){
+      var tbl = document.getElementById('read-table');
+      var result = document.getElementById('read-result');
+      if(tbl){
+        tbl.classList.toggle('show-sol', cur >= 0);
+        tbl.classList.toggle('show-dual', cur >= 1);
+      }
+      if(result){
+        var show = cur >= 2;
+        result.classList.toggle('show', show);
+        result.classList.remove('pop');
+        if(show && animate && cur === 2){
+          void result.offsetWidth;
+          result.classList.add('pop');
+        }
+      }
+    }
+    initStepper('read-demo', readStages, readRender);
+
+    /* =========================================================
+       6) 对偶反推原解
+       ========================================================= */
+    var invStages = [
+      {
+        name: '看已知条件',
+        caption: '已知对偶最优解 y*=(4,1)。先把对偶写出来：min w=8y₁+12y₂；四条对偶约束分别对应原变量 x₁…x₄（右侧标签已标出）。'
+      },
+      {
+        name: '强对偶求 z*',
+        caption: '由强对偶定理：原问题 max z = 对偶问题 min w。直接代入 y*：<strong>w* = 8×4 + 12×1 = 44</strong>，所以 <strong>z*=44</strong>。'
+      },
+      {
+        name: '互补松弛：原约束取等',
+        caption: '互补松弛：<strong>y₁*=4&gt;0，y₂*=1&gt;0</strong>，它们对应的原约束 ①、② 都必须取等号：2x₁+x₃+x₄=8，2x₁+2x₂+x₃+2x₄=12。'
+      },
+      {
+        name: '判断哪些 xᵢ = 0',
+        caption: '把 y* 代入对偶约束：① 2×4+2×1=10 &gt; 2 ⇒ <strong>x₁*=0</strong>；② 2×1=2 &gt; 1 ⇒ <strong>x₂*=0</strong>；③ 4+1=5 取等、④ 4+2×1=6 取等，不再强迫 x₃,x₄ 为 0。'
+      },
+      {
+        name: '代回解出 x*',
+        caption: '把 x₁=x₂=0 代回取等的两条原约束：x₃+x₄=8，x₃+2x₄=12。两式相减得 <strong>x₄=4</strong>，回代得 <strong>x₃=4</strong>，所以 <strong>x*=(0,0,4,4)ᵀ</strong>。'
+      },
+      {
+        name: '验算与结论',
+        caption: '验算：z*=2×0+0+5×4+6×4=44=w*，且 x*≥0、两条约束都取等，满足可行性。结论：<strong>原问题最优解 x*=(0,0,4,4)ᵀ，z*=44</strong>。'
+      }
+    ];
+    function invRender(cur, st, animate){
+      var root = document.getElementById('inv-demo');
+      if(!root) return;
+      ['inv-p1','inv-p2','inv-d1','inv-d2','inv-d3','inv-d4','inv-given'].forEach(function(id){
+        var el = document.getElementById(id);
+        if(el) el.classList.remove('tight','strict');
+      });
+      var objEls = root.querySelectorAll('.inv-obj, .inv-d-obj');
+      objEls.forEach(function(el){ el.classList.toggle('focus', cur === 1); });
+      if(cur === 2 || cur === 4){
+        ['inv-p1','inv-p2'].forEach(function(id){
+          var el = document.getElementById(id);
+          if(el) el.classList.add('tight');
+        });
+      }
+      if(cur === 3){
+        ['inv-d1','inv-d2'].forEach(function(id){
+          var el = document.getElementById(id);
+          if(el) el.classList.add('strict');
+        });
+        ['inv-d3','inv-d4'].forEach(function(id){
+          var el = document.getElementById(id);
+          if(el) el.classList.add('tight');
+        });
+      }
+      root.querySelectorAll('.log-line').forEach(function(el){
+        var step = Number(el.getAttribute('data-step'));
+        var show = cur >= step;
+        el.classList.toggle('show', show);
+        el.classList.remove('fresh');
+        if(show && animate && cur === step){
+          void el.offsetWidth;
+          el.classList.add('fresh');
+        }
+      });
+      var result = document.getElementById('inv-result');
+      if(result){
+        var showRes = cur >= 4;
+        result.classList.toggle('show', showRes);
+        result.classList.remove('pop');
+        if(showRes && animate && cur === 4){
+          void result.offsetWidth;
+          result.classList.add('pop');
+        }
+      }
+    }
+    initStepper('inv-demo', invStages, invRender);
+
+  }catch(err){
+    if(window.console && console.error){ console.error(err); }
+  }
+})();
+</script>
+</body>
+</html>

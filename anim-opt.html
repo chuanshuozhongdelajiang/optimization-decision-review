@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>周四 · 最优性条件 + 最速下降 + 罚函数｜例题动画解题</title>
+<style>
+:root{--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--paper:#fff;--bg:#f5f7fb;--indigo:#4338ca;--indigo2:#6366f1;--indigo-soft:#eef2ff;--teal:#0f766e;--teal-soft:#ecfdf5;--amber:#b45309;--amber-soft:#fffbeb;--rose:#be123c;--rose-soft:#fff1f2;--sky:#0369a1;--sky-soft:#f0f9ff;--shadow:0 12px 30px rgba(15,23,42,.07);--radius:18px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);background:radial-gradient(1100px 520px at 8% -8%,#e0e7ff 0,transparent 55%),radial-gradient(900px 460px at 100% 0,#dbeafe 0,transparent 50%),var(--bg);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.72;font-size:15px}
+a{color:inherit}
+.page{width:min(1120px,calc(100% - 32px));margin:0 auto;padding:22px 0 64px}
+.topnav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px;font-size:13px}
+.topnav a,.topnav span.cur{display:inline-flex;align-items:center;gap:5px;text-decoration:none;padding:6px 11px;border-radius:10px;background:rgba(255,255,255,.8);border:1px solid var(--line);font-weight:700;color:#334155}
+.topnav a:hover{border-color:#a5b4fc;color:var(--indigo)}
+.topnav span.cur{background:var(--indigo);border-color:var(--indigo);color:#fff}
+.hero{background:linear-gradient(120deg,#1e1b4b,#3730a3 48%,#0369a1);color:#fff;border-radius:24px;padding:26px 28px 22px;box-shadow:0 18px 40px rgba(30,27,75,.25);position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-70px;top:-80px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.23),transparent 68%)}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:#bae6fd}
+.hero h1{font-size:clamp(24px,3.3vw,35px);line-height:1.25;margin:6px 0 8px;letter-spacing:-.02em}
+.hero p{margin:0;max-width:780px;color:#e0e7ff;font-size:14px}
+.tabs-wrap{position:sticky;top:0;z-index:20;padding:12px 0 10px;margin-top:14px;background:linear-gradient(var(--bg) 72%,rgba(245,247,251,0));}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 6px;scrollbar-width:thin}
+.tab-btn{flex:0 0 auto;border:1px solid var(--line);background:#fff;color:#475569;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:800;cursor:pointer;transition:.16s;box-shadow:0 2px 5px rgba(15,23,42,.04)}
+.tab-btn:hover{border-color:#a5b4fc;color:var(--indigo)}
+.tab-btn.active{background:var(--indigo);border-color:var(--indigo);color:#fff;box-shadow:0 6px 16px rgba(67,56,202,.28)}
+.panel{display:none;animation:fade .22s ease}
+.panel.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.problem{background:#fff;border:1px solid var(--line);border-left:5px solid var(--indigo);border-radius:14px;padding:13px 16px;margin:10px 0 14px;box-shadow:0 4px 14px rgba(15,23,42,.04)}
+.problem .plabel{font-size:12px;font-weight:900;color:var(--indigo);letter-spacing:.08em}
+.problem p{margin:3px 0 0;font-size:14px;color:#334155}
+.two-col{display:grid;grid-template-columns:1.04fr .96fr;gap:14px;align-items:start}
+.subcard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:13px;box-shadow:var(--shadow)}
+.sub-title{font-size:13px;font-weight:900;color:#334155;margin:0 0 8px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.sub-title .pill{font-size:11px;padding:2px 8px;border-radius:999px;background:var(--indigo-soft);color:var(--indigo)}
+.svg-box{background:#fbfdff;border:1px solid var(--line);border-radius:13px;padding:6px;overflow-x:auto}
+.svg-box svg{width:100%;height:auto;display:block;min-width:420px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.demo-box{outline:none}
+.demo-box:focus-visible{box-shadow:0 0 0 3px rgba(99,102,241,.35);border-radius:16px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:13px 0 11px}
+.btn{border:1px solid var(--line);background:#fff;color:#334155;border-radius:11px;padding:8px 14px;font-size:13px;font-weight:800;cursor:pointer;transition:.16s}
+.btn:hover{border-color:#a5b4fc;color:var(--indigo)}
+.btn.primary{background:var(--indigo);border-color:var(--indigo);color:#fff;box-shadow:0 6px 15px rgba(67,56,202,.24)}
+.btn.primary:hover{background:#3730a3;color:#fff}
+.btn:disabled{opacity:.38;cursor:not-allowed}
+.step-count{font-size:13px;color:var(--muted);min-width:86px;text-align:center}
+.step-count b{color:var(--indigo);font-size:15px}
+.dots{display:flex;flex-wrap:wrap;gap:5px;margin-left:auto}
+.dot{width:24px;height:24px;border-radius:8px;border:1px solid var(--line);background:#fff;color:#94a3b8;font-size:10px;font-weight:800;cursor:pointer}
+.dot.on{background:var(--indigo);border-color:var(--indigo);color:#fff}
+.caption{background:linear-gradient(120deg,#eef2ff,#f0f9ff);border:1px solid #dbeafe;border-radius:14px;padding:12px 14px;font-size:14px;color:#334155;min-height:78px}
+.caption b{color:var(--indigo)}
+.caption .good{color:var(--teal);font-weight:900}
+.caption .warn{color:var(--amber);font-weight:900}
+.small-note{font-size:12px;color:var(--muted);margin-top:8px}
+.table-wrap{overflow-x:auto;border-radius:11px;border:1px solid var(--line);background:#fff}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:7px 8px;border-bottom:1px solid #edf2f7;border-right:1px solid #f1f5f9;text-align:center;white-space:nowrap}
+th{background:#f8fafc;color:#475569;font-weight:900}
+tr:last-child td{border-bottom:0}
+th:last-child,td:last-child{border-right:0}
+.cell-good{background:#ccfbf1!important;color:#0f766e!important;font-weight:900;box-shadow:inset 0 0 0 2px #14b8a6}
+.cell-soft{background:#f0fdfa!important;color:#0f766e!important;font-weight:800}
+.cell-dim{color:#cbd5e1!important}
+tr.tr-new td{background:#fffbeb!important}
+tr.tr-new td:first-child{box-shadow:inset 4px 0 0 #f59e0b}
+tr.tr-selected td{background:#f0fdfa!important;font-weight:800}
+.result-box{background:var(--indigo-soft);border:1px solid #c7d2fe;border-radius:12px;padding:10px 12px;font-size:13px;color:#3730a3;margin-top:10px}
+.result-box .big{font-size:19px;font-weight:900;line-height:1.35}
+.line-list{display:flex;flex-direction:column;gap:7px;margin-top:8px}
+.line-item{border:1px solid var(--line);border-radius:11px;padding:8px 11px;background:#fff;font-size:13px;color:#475569;transition:.18s;line-height:1.65}
+.line-item.on{border-color:#818cf8;background:#eef2ff;color:#1e1b4b;box-shadow:0 4px 12px rgba(67,56,202,.1)}
+.line-item.done{border-color:#99f6e4;background:#f0fdfa;color:#134e4a}
+.line-item .tag{display:inline-block;font-size:11px;font-weight:900;padding:1px 7px;border-radius:999px;background:#e2e8f0;color:#475569;margin-right:6px}
+.line-item.on .tag{background:var(--indigo);color:#fff}
+.line-item.done .tag{background:var(--teal);color:#fff}
+.formula{font-family:"Cambria Math","STIX Two Math","Times New Roman",serif;font-size:15px;color:#1e293b;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 11px;margin:7px 0;overflow-x:auto;line-height:1.8}
+.formula b{font-family:inherit;color:var(--indigo)}
+.vec{display:inline-flex;gap:5px;vertical-align:middle}
+.vec span{border:1px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:7px;padding:1px 8px;font-weight:800;font-family:"Cambria Math","Times New Roman",serif}
+.bar-row{margin:9px 0}
+.bar-lab{display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:#475569;margin-bottom:3px}
+.bar-track{height:18px;border-radius:999px;background:#e2e8f0;overflow:hidden}
+.bar-fill{height:100%;border-radius:999px;transition:width .35s ease;background:linear-gradient(90deg,#6366f1,#0ea5e9)}
+.bar-fill.teal{background:linear-gradient(90deg,#0d9488,#22c55e)}
+.bar-fill.amber{background:linear-gradient(90deg,#d97706,#f59e0b)}
+.kpi-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.kpi{background:var(--teal-soft);border:1px solid #99f6e4;border-radius:11px;padding:7px 11px;font-size:12px;color:#115e59;font-weight:800}
+.kpi b{font-size:15px;color:var(--teal);margin-left:4px}
+.footcard{margin-top:22px;background:#fff;border:1px dashed #cbd5e1;border-radius:16px;padding:14px 16px;font-size:13px;color:#475569}
+.footcard b{color:#334155}
+@media(max-width:820px){.two-col{grid-template-columns:1fr}.page{width:min(100% - 20px,1120px);padding-top:12px}.hero{padding:20px 18px}.dots{display:none}}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="topnav">
+    <a href="index.html">← 五天通关主页</a>
+    <a href="animations.html">例题动画总览</a>
+    <a href="anim-lp.html">周一 线性规划</a>
+    <a href="anim-graph.html">周二 图与对策</a>
+    <a href="anim-dp.html">周三 动态规划/决策</a>
+    <span class="cur">周四 最优性/梯度/罚函数</span>
+  </div>
+
+  <header class="hero">
+    <div class="eyebrow">DAY 4 · THURSDAY</div>
+    <h1>最优性条件 + 迭代法：把“导数怎么用”算明白</h1>
+    <p>5 个交互例题：拉格朗日与二阶充分条件、最速下降法（4 次迭代）、外点罚函数、内点障碍函数、向量范数。每一步都写出“求导 → 解方程 → 判断”。</p>
+  </header>
+
+  <div class="tabs-wrap">
+    <div class="tabs" role="tablist" aria-label="周四例题">
+      <button class="tab-btn active" data-tab="lagrange">① 拉格朗日 + 二阶条件</button>
+      <button class="tab-btn" data-tab="steepest">② 最速下降法</button>
+      <button class="tab-btn" data-tab="exterior">③ 外点罚函数</button>
+      <button class="tab-btn" data-tab="interior">④ 内点障碍函数</button>
+      <button class="tab-btn" data-tab="norm">⑤ 向量范数</button>
+    </div>
+  </div>
+
+  <main>
+    <!-- ① 拉格朗日 + 二阶条件 -->
+    <section class="panel active" id="lagrange">
+      <div class="problem">
+        <div class="plabel">题型 · 等式约束 + 二阶充分条件（P10）</div>
+        <p>min f(x)=x<sub>1</sub><sup>2</sup>+x<sub>2</sub><sup>2</sup>，s.t. h(x)=x<sub>1</sub>x<sub>2</sub>−8=0。写拉格朗日函数、求驻点，再用切向二阶条件判断极小。</p>
+      </div>
+      <div class="two-col demo-box" tabindex="0">
+        <div class="subcard">
+          <div class="sub-title">约束曲线与目标等值线 <span class="pill">x1·x2 = 8</span></div>
+          <div class="svg-box"><svg id="lag-svg" viewBox="0 0 400 340" aria-label="拉格朗日乘子法几何示意"></svg></div>
+          <div class="legend"><span><i style="background:#4338ca"></i>h(x)=0（双曲线）</span><span><i style="background:#f59e0b"></i>目标函数等值圆</span><span><i style="background:#0f766e"></i>切点 / 极小点</span></div>
+          <div class="small-note"><b>KKT 四条件：</b>① ∂L/∂x=0；② h(x)=0；③ 约束规范（∇h≠0）；④ 切向二阶条件 sᵀ∇²<sub>xx</sub>L s &gt; 0（充分时）。</div>
+        </div>
+        <div class="subcard">
+          <div class="sub-title">推导过程 <span class="pill">一阶 → 二阶</span></div>
+          <div class="line-list" id="lag-lines"></div>
+        </div>
+      </div>
+      <div class="controls">
+        <button class="btn" id="lagrange-replay">↺ 重播</button>
+        <button class="btn" id="lagrange-prev">← 上一步</button>
+        <span class="step-count">第 <b id="lagrange-cur">0</b> / <span id="lagrange-total">5</span> 步</span>
+        <button class="btn primary" id="lagrange-next">下一步 →</button>
+        <div class="dots" id="lagrange-dots"></div>
+      </div>
+      <div class="caption" id="lagrange-cap"></div>
+    </section>
+
+    <!-- ② 最速下降法 -->
+    <section class="panel" id="steepest">
+      <div class="problem">
+        <div class="plabel">题型 · 最速下降法（精确线搜索，P10）</div>
+        <p>min f(x)=x<sub>1</sub><sup>2</sup>+3x<sub>2</sub><sup>2</sup>，x<sup>0</sup>=(2,1)<sup>T</sup>，终止条件 ‖∇f‖≤ε=0.5。每次沿负梯度 d<sup>k</sup>=−∇f(x<sup>k</sup>)，用线搜索找 λ<sub>k</sub>。</p>
+      </div>
+      <div class="two-col demo-box" tabindex="0">
+        <div class="subcard">
+          <div class="sub-title">等值线与迭代路径 <span class="pill">x<sup>k</sup> 逐步靠近原点</span></div>
+          <div class="svg-box"><svg id="steep-svg" viewBox="0 0 620 400" aria-label="最速下降法迭代路径"></svg></div>
+          <div class="legend"><span><i style="background:#c7d2fe"></i>目标等值椭圆</span><span><i style="background:#f59e0b"></i>迭代点与下降方向</span><span><i style="background:#0f766e"></i>最终停点</span></div>
+          <div class="kpi-row"><span class="kpi">当前 k<b id="steep-k">0</b></span><span class="kpi">‖∇f‖<b id="steep-gn">7.21</b></span></div>
+          <div class="formula" id="steep-formula"></div>
+        </div>
+        <div class="subcard">
+          <div class="sub-title">迭代表 <span class="pill">ε=0.5</span></div>
+          <div class="table-wrap"><table id="steep-table"></table></div>
+          <div class="result-box" id="steep-result"></div>
+        </div>
+      </div>
+      <div class="controls">
+        <button class="btn" id="steepest-replay">↺ 重播</button>
+        <button class="btn" id="steepest-prev">← 上一步</button>
+        <span class="step-count">第 <b id="steepest-cur">0</b> / <span id="steepest-total">4</span> 步</span>
+        <button class="btn primary" id="steepest-next">下一步 →</button>
+        <div class="dots" id="steepest-dots"></div>
+      </div>
+      <div class="caption" id="steepest-cap"></div>
+    </section>
+
+    <!-- ③ 外点罚函数 -->
+    <section class="panel" id="exterior">
+      <div class="problem">
+        <div class="plabel">题型 · 外点罚函数法（等式约束，P5）</div>
+        <p>min f(x)=x<sub>1</sub>+x<sub>2</sub>，s.t. x<sub>1</sub><sup>2</sup>+x<sub>2</sub><sup>2</sup>−2=0。构造 F(x,r)=f(x)+r·[h(x)]<sup>2</sup>，对固定 r 求无约束极小，再看 r→∞。</p>
+      </div>
+      <div class="two-col demo-box" tabindex="0">
+        <div class="subcard">
+          <div class="sub-title">构造与求导 <span class="pill">利用对称性化简</span></div>
+          <div class="line-list" id="ext-lines"></div>
+        </div>
+        <div class="subcard">
+          <div class="sub-title">数值逼近 <span class="pill">r 越大越靠近可行域</span></div>
+          <div class="table-wrap"><table id="ext-table"></table></div>
+          <div class="result-box" id="ext-result"></div>
+        </div>
+      </div>
+      <div class="controls">
+        <button class="btn" id="exterior-replay">↺ 重播</button>
+        <button class="btn" id="exterior-prev">← 上一步</button>
+        <span class="step-count">第 <b id="exterior-cur">0</b> / <span id="exterior-total">5</span> 步</span>
+        <button class="btn primary" id="exterior-next">下一步 →</button>
+        <div class="dots" id="exterior-dots"></div>
+      </div>
+      <div class="caption" id="exterior-cap"></div>
+    </section>
+
+    <!-- ④ 内点障碍函数 -->
+    <section class="panel" id="interior">
+      <div class="problem">
+        <div class="plabel">题型 · 内点罚函数 / 障碍函数（不等式约束，P8）</div>
+        <p>min f(x)=x<sub>1</sub>−2x<sub>2</sub>，s.t. 1+x<sub>1</sub>−x<sub>2</sub><sup>2</sup>≥0，x<sub>2</sub>≥0。从可行域内部出发，障碍项阻止越界；r→0<sup>+</sup> 时逼到边界最优。</p>
+      </div>
+      <div class="two-col demo-box" tabindex="0">
+        <div class="subcard">
+          <div class="sub-title">可行域与迭代点 <span class="pill">x1 ≥ x2²−1，x2 ≥ 0</span></div>
+          <div class="svg-box"><svg id="int-svg" viewBox="0 0 440 350" aria-label="内点障碍函数迭代点示意"></svg></div>
+          <div class="legend"><span><i style="background:#4338ca"></i>边界 1+x1−x2²=0</span><span><i style="background:#0f766e"></i>r 逐步减小，点靠近 (0,1)</span></div>
+          <div class="result-box" id="int-result"></div>
+        </div>
+        <div class="subcard">
+          <div class="sub-title">障碍函数与闭式解</div>
+          <div class="line-list" id="int-lines"></div>
+          <div class="table-wrap" style="margin-top:8px"><table id="int-table"></table></div>
+        </div>
+      </div>
+      <div class="controls">
+        <button class="btn" id="interior-replay">↺ 重播</button>
+        <button class="btn" id="interior-prev">← 上一步</button>
+        <span class="step-count">第 <b id="interior-cur">0</b> / <span id="interior-total">3</span> 步</span>
+        <button class="btn primary" id="interior-next">下一步 →</button>
+        <div class="dots" id="interior-dots"></div>
+      </div>
+      <div class="caption" id="interior-cap"></div>
+    </section>
+
+    <!-- ⑤ 向量范数 -->
+    <section class="panel" id="norm">
+      <div class="problem">
+        <div class="plabel">题型 · 向量范数定义与计算</div>
+        <p>已知 x=(1, −1, 2)<sup>T</sup>，分别求 1-范数 ‖x‖<sub>1</sub>、2-范数 ‖x‖<sub>2</sub>、∞-范数 ‖x‖<sub>∞</sub>，并比较大小。</p>
+      </div>
+      <div class="two-col demo-box" tabindex="0">
+        <div class="subcard">
+          <div class="sub-title">向量 <span class="pill">三个分量</span></div>
+          <div class="formula"><span class="vec"><span>x1 = 1</span><span>x2 = −1</span><span>x3 = 2</span></span></div>
+          <div id="norm-bars"></div>
+          <div class="small-note">条形长度按同一比例缩放（最长条 = 4）。</div>
+        </div>
+        <div class="subcard">
+          <div class="sub-title">三种范数的算法</div>
+          <div class="line-list" id="norm-lines"></div>
+          <div class="result-box" id="norm-result"></div>
+        </div>
+      </div>
+      <div class="controls">
+        <button class="btn" id="norm-replay">↺ 重播</button>
+        <button class="btn" id="norm-prev">← 上一步</button>
+        <span class="step-count">第 <b id="norm-cur">0</b> / <span id="norm-total">3</span> 步</span>
+        <button class="btn primary" id="norm-next">下一步 →</button>
+        <div class="dots" id="norm-dots"></div>
+      </div>
+      <div class="caption" id="norm-cap"></div>
+    </section>
+  </main>
+
+  <div class="footcard">
+    <b>周四的保命动作：</b>等式约束 → 写 L、求偏导、解驻点、查切向二阶；最速下降 → 梯度、负梯度、线搜索 λ；罚函数 → 先固定 r 求无约束最优，再令 r→∞ 或 r→0<sup>+</sup>；范数 → 1 范数和绝对值、2 范数平方和开根、∞ 范数取最大绝对值。
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  const $=s=>document.querySelector(s);
+  const $$=s=>Array.from(document.querySelectorAll(s));
+  const NS='http://www.w3.org/2000/svg';
+  function el(tag,attrs={},parent){const n=document.createElementNS(NS,tag);for(const k in attrs)n.setAttribute(k,attrs[k]);if(parent)parent.appendChild(n);return n;}
+
+  const tabBtns=$$('.tab-btn[data-tab]');
+  const panels=$$('.panel');
+  function showTab(id){
+    if(!document.getElementById(id)) id=tabBtns[0].dataset.tab;
+    tabBtns.forEach(b=>b.classList.toggle('active',b.dataset.tab===id));
+    panels.forEach(p=>p.classList.toggle('active',p.id===id));
+    if(history.replaceState) history.replaceState(null,'','#'+id);
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  tabBtns.forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+
+  function makeStepper(id,max,render){
+    let cur=0; const curEl=document.getElementById(id+'-cur'), totalEl=document.getElementById(id+'-total');
+    const prev=document.getElementById(id+'-prev'), next=document.getElementById(id+'-next'), replay=document.getElementById(id+'-replay'), dots=document.getElementById(id+'-dots');
+    totalEl.textContent=max;
+    function go(n){
+      cur=Math.max(0,Math.min(max,n));
+      curEl.textContent=cur;
+      render(cur);
+      prev.disabled=cur===0; next.disabled=cur===max;
+      next.textContent=cur===max?'已完成 ✓':'下一步 →';
+      dots.innerHTML='';
+      for(let i=0;i<=max;i++){
+        const b=document.createElement('button'); b.className='dot'+(i===cur?' on':''); b.textContent=i; b.title='第 '+i+' 步';
+        b.addEventListener('click',()=>go(i)); dots.appendChild(b);
+      }
+    }
+    prev.addEventListener('click',()=>go(cur-1));
+    next.addEventListener('click',()=>go(cur+1));
+    replay.addEventListener('click',()=>go(0));
+    go(0);
+    return {go, get cur(){return cur;}};
+  }
+  const steppers={};
+  document.addEventListener('keydown',e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA') return;
+    const active=document.querySelector('.panel.active'); if(!active) return;
+    if(e.key==='ArrowRight'){steppers[active.id]&&steppers[active.id].go(steppers[active.id].cur+1);}
+    if(e.key==='ArrowLeft'){steppers[active.id]&&steppers[active.id].go(steppers[active.id].cur-1);}
+  });
+
+  /* ============================================================
+     ① 拉格朗日 + 二阶条件
+     ============================================================ */
+  const LAG_LINES=[
+    {n:'0',t:'目标是以原点为圆心的圆；约束是双曲线 x<sub>1</sub>x<sub>2</sub>=8（一、三象限两支）。最优点在圆与双曲线<b>相切</b>处。'},
+    {n:'1',t:'写拉格朗日函数：<div class="formula">L(x,λ)=x<sub>1</sub><sup>2</sup>+x<sub>2</sub><sup>2</sup>+λ(x<sub>1</sub>x<sub>2</sub>−8)</div>偏导：<div class="formula">∂L/∂x<sub>1</sub>=2x<sub>1</sub>+λx<sub>2</sub>=0<br>∂L/∂x<sub>2</sub>=2x<sub>2</sub>+λx<sub>1</sub>=0<br>x<sub>1</sub>x<sub>2</sub>=8</div>'},
+    {n:'2',t:'由前两式消去 λ：λ=−2x<sub>1</sub>/x<sub>2</sub>=−2x<sub>2</sub>/x<sub>1</sub> ⇒ x<sub>1</sub><sup>2</sup>=x<sub>2</sub><sup>2</sup>。又 x<sub>1</sub>x<sub>2</sub>=8&gt;0，所以两变量同号：<div class="formula">x<sub>1</sub>=x<sub>2</sub>=±√8，<b>λ*=−2</b></div>两个候选点 P<sub>±</sub>=(±√8, ±√8)。'},
+    {n:'3',t:'二阶条件先求黑塞矩阵：<div class="formula">∇<sup>2</sup><sub>xx</sub>L = [[2, λ*], [λ*, 2]] = [[2, −2], [−2, 2]]</div>'},
+    {n:'4',t:'约束切向：∇h=(x<sub>2</sub>, x<sub>1</sub>)，在 P<sub>±</sub> 处与 (1,1) 共线；切空间满足 s<sub>1</sub>+s<sub>2</sub>=0，取 s=(t, −t)。'},
+    {n:'5',t:'代切向：<div class="formula">s<sup>T</sup>(∇<sup>2</sup><sub>xx</sub>L)s = 8t<sup>2</sup> &gt; 0（t≠0）</div>所以 P<sub>+</sub>、P<sub>−</sub> <b>都是严格局部极小点</b>；目标值 f=8+8=<b>16</b>。'}
+  ];
+  function initLagSvg(){
+    const svg=$('#lag-svg'); svg.innerHTML='';
+    const ox=200,oy=170,s=30;
+    const X=x=>ox+x*s, Y=y=>oy-y*s;
+    // grid axes
+    el('line',{x1:25,y1:oy,x2:375,y2:oy,stroke:'#94a3b8',strokeWidth:1.2},svg);
+    el('line',{x1:ox,y1:25,x2:ox,y2:315,stroke:'#94a3b8',strokeWidth:1.2},svg);
+    const ax=el('text',{x:366,y:oy-8,'font-size':12,fill:'#64748b'},svg); ax.textContent='x1';
+    const ay=el('text',{x:ox+8,y:28,'font-size':12,fill:'#64748b'},svg); ay.textContent='x2';
+    // hyperbola y=8/x
+    function branch(sign){
+      let d='';
+      for(let i=0;i<=40;i++){
+        const x=1.15+(5.0-1.15)*i/40;
+        const xx=sign*x, yy=sign*8/x;
+        if(yy>4.8) continue;
+        d+=(d?' L ':'M ')+X(xx).toFixed(1)+' '+Y(yy).toFixed(1);
+      }
+      return d;
+    }
+    el('path',{d:branch(1),fill:'none',stroke:'#4338ca',strokeWidth:3,strokeLinecap:'round'},svg);
+    el('path',{d:branch(-1),fill:'none',stroke:'#4338ca',strokeWidth:3,strokeLinecap:'round'},svg);
+    const h1=el('text',{x:X(4.3),y:Y(2.4),'font-size':12,'font-weight':800,fill:'#4338ca'},svg); h1.textContent='x1x2=8';
+    // objective circles r^2 = 16 -> radius 4 units scale 30 = 120; also r^2=9
+    el('circle',{cx:ox,cy:oy,r:3*s,fill:'none',stroke:'#fcd34d',strokeWidth:1.4,'stroke-dasharray':'5 4'},svg);
+    const circ=el('circle',{cx:ox,cy:oy,r:4*s,fill:'none',stroke:'#f59e0b',strokeWidth:2.4,'stroke-dasharray':'7 5','data-lag':'circle'},svg);
+    // points P+
+    const q=Math.sqrt(8);
+    const p1=el('g',{'data-lag':'p','opacity':0},svg);
+    el('circle',{cx:X(q),cy:Y(q),r:8,fill:'#0f766e'},p1);
+    el('line',{x1:X(q)-22,y1:Y(q)+22,x2:X(q)+22,y2:Y(q)-22,stroke:'#0f766e',strokeWidth:2},p1);
+    const pt=el('text',{x:X(q)+12,y:Y(q)-12,'font-size':12,'font-weight':800,fill:'#0f766e'},p1); pt.textContent='P+ (√8,√8)';
+    const p2=el('g',{'data-lag':'p','opacity':0},svg);
+    el('circle',{cx:X(-q),cy:Y(-q),r:8,fill:'#0f766e'},p2);
+    el('line',{x1:X(-q)-22,y1:Y(-q)+22,x2:X(-q)+22,y2:Y(-q)-22,stroke:'#0f766e',strokeWidth:2},p2);
+    const pt2=el('text',{x:X(-q)-14,y:Y(-q)+24,'font-size':12,'font-weight':800,fill:'#0f766e','text-anchor':'end'},p2); pt2.textContent='P− (−√8,−√8)';
+    // origin
+    el('circle',{cx:ox,cy:oy,r:3,fill:'#64748b'},svg);
+    const o=el('text',{x:ox-14,y:oy+16,'font-size':11,fill:'#64748b'},svg); o.textContent='O';
+  }
+  function renderLag(cur){
+    $$('#lag-svg g[data-lag="p"]').forEach(g=>g.setAttribute('opacity',cur>=2?1:0));
+    const c=$('#lag-svg circle[data-lag="circle"]'); c.setAttribute('stroke',cur>=5?'#0f766e':'#f59e0b'); c.setAttribute('stroke-width',cur>=5?3.2:2.4);
+    let html='';
+    LAG_LINES.forEach((ln,i)=>{if(i>cur)return;html+=`<div class="line-item ${i===cur?'on':'done'}"><span class="tag">${ln.n}</span>${ln.t}</div>`;});
+    $('#lag-lines').innerHTML=html;
+    const caps=[
+      '<b>第 0 步｜看清几何。</b>目标 x1²+x2² 是“到原点距离平方”，等值线是同心圆；约束 x1x2=8 是双曲线两支。圆从 r=0 向外扩大，第一次碰到双曲线时相切，那就是最优解。',
+      '<b>第 1 步｜写拉格朗日函数并求偏导。</b>L=x1²+x2²+λ(x1x2−8)。分别对 x1、x2 求偏导，再补上原约束 x1x2=8，得到三个方程。',
+      '<b>第 2 步｜解方程组。</b>前两式给 λ=−2x1/x2 和 λ=−2x2/x1，因此 x1²=x2²；结合 x1x2=8>0 可知同号，得 x1=x2=±√8，λ*=−2。注意两个对称候选点都要保留。',
+      '<b>第 3 步｜求拉格朗日函数的黑塞矩阵。</b>对 x 求二阶导：∂²L/∂x1²=2，∂²L/∂x2²=2，交叉项 ∂²L/∂x1∂x2=λ*=−2，所以 H_L=[[2,−2],[−2,2]]。',
+      '<b>第 4 步｜找可行切方向。</b>约束梯度 ∇h=(x2,x1)，在 P± 处与 (1,1) 共线；与它垂直的切向量满足 s1+s2=0，即 s=(t,−t)。只有沿切方向走才不违反约束。',
+      '<b>第 5 步｜二阶充分条件。</b>sᵀH_Ls=8t²>0（所有非零切向），所以在等式约束下 P+、P− 都是严格局部极小点；f=16。若题目只问“可能是极小”，写到一阶候选即可；问“判断”就必须做切向二阶条件。'
+    ];
+    $('#lagrange-cap').innerHTML=caps[cur];
+  }
+
+  /* ============================================================
+     ② 最速下降法
+     ============================================================ */
+  const ST_PTS=[[2,1],[1.161,-0.258],[0.442,0.221],[0.257,-0.057],[0.098,0.049]];
+  const ST_GRAD=[7.211,2.791,1.595,0.617,0.353];
+  const ST_GRAD_TXT=['7.21','2.79','1.60','0.617','0.353'];
+  const ST_OX=280,ST_OY=215,ST_SX=130,ST_SY=130;
+  function initSteepSvg(){
+    const svg=$('#steep-svg'); svg.innerHTML='';
+    const ox=ST_OX,oy=ST_OY,sx=ST_SX,sy=ST_SY;
+    const X=x=>ox+x*sx, Y=y=>oy-y*sy;
+    // contours f=c
+    [0.6,1.5,4].forEach(c=>{
+      const rx=Math.sqrt(c),ry=Math.sqrt(c/3);
+      el('ellipse',{cx:ox,cy:oy,rx:rx*sx,ry:ry*sy,fill:'none',stroke:'#e0e7ff',strokeWidth:1.5},svg);
+    });
+    el('line',{x1:15,y1:oy,x2:605,y2:oy,stroke:'#cbd5e1',strokeWidth:1.2},svg);
+    el('line',{x1:ox,y1:25,x2:ox,y2:382,stroke:'#cbd5e1',strokeWidth:1.2},svg);
+    const ax=el('text',{x:588,y:oy-7,'font-size':11,fill:'#64748b'},svg); ax.textContent='x1';
+    const ay=el('text',{x:ox+6,y:36,'font-size':11,fill:'#64748b'},svg); ay.textContent='x2';
+    // path polyline placeholder
+    el('polyline',{points:'',fill:'none',stroke:'#f59e0b',strokeWidth:2.6,'stroke-linejoin':'round','data-st':'path'},svg);
+    // fixed points groups for k=0..4
+    ST_PTS.forEach((p,i)=>{
+      const g=el('g',{'data-st':'pt','data-k':i,opacity:0},svg);
+      el('circle',{cx:X(p[0]),cy:Y(p[1]),r:i===4?7:6,fill:i===4?'#0f766e':'#f59e0b',stroke:'#fff',strokeWidth:1.5},g);
+      const t=el('text',{x:X(p[0])+8,y:Y(p[1])-8,'font-size':11,'font-weight':800,fill:i===4?'#0f766e':'#b45309'},g); t.textContent='x'+i;
+    });
+    // x0 special arrow
+    el('line',{x1:X(2),y1:Y(1),x2:X(1.4),y2:Y(0.4),stroke:'#be123c',strokeWidth:2.2,markerEnd:'url(#starrow)','data-st':'arrow',opacity:0},svg);
+    const defs=el('defs',{},svg);
+    const m=el('marker',{id:'starrow',viewBox:'0 0 10 10',refX:8,refY:5,markerWidth:6,markerHeight:6,orient:'auto'},defs);
+    el('path',{d:'M 0 0 L 10 5 L 0 10 z',fill:'#be123c'},m);
+    // re-append arrow after defs? marker ref works regardless
+    const orig=el('text',{x:X(0.2),y:Y(0.2),'font-size':11,'font-weight':800,fill:'#0f766e'},svg); orig.textContent='x*=(0,0)';
+  }
+  function renderSteep(cur){
+    const maxK=[0,1,2,4,4][cur];
+    $$('#steep-svg g[data-st="pt"]').forEach(g=>{
+      const k=+g.dataset.k;
+      g.setAttribute('opacity',k<=maxK?1:0);
+    });
+    const pts=ST_PTS.slice(0,maxK+1).map(p=>`${(ST_OX+p[0]*ST_SX).toFixed(1)},${(ST_OY-p[1]*ST_SY).toFixed(1)}`).join(' ');
+    $('#steep-svg polyline[data-st="path"]').setAttribute('points',pts);
+    $('#steep-svg line[data-st="arrow"]').setAttribute('opacity',cur>=1?0.9:0);
+    $('#steep-k').textContent=maxK;
+    $('#steep-gn').textContent=ST_GRAD_TXT[maxK];
+    const forms=[
+      '初始：x⁰=(2,1)，∇f=(2x₁, 6x₂)=(4,6)，‖∇f‖=√52≈7.21 > 0.5。',
+      'd⁰=−∇f=(−4,−6)。精确线搜索：φ(λ)=(2−4λ)²+3(1−6λ)²<br>φ′(λ)=0 ⇒ <b>λ₀=13/62</b>；x¹=(36/31, −8/31)≈(1.161, −0.258)。',
+      '同理线搜索得 λ₁；x²≈(0.442, 0.221)，‖∇f‖≈1.60 > 0.5，继续。',
+      'k=3、4 两行：x³≈(0.257, −0.057)，x⁴≈(0.098, 0.049)；‖∇f(x⁴)‖≈0.353 ≤ 0.5。',
+      '结论：k=4 时停止。近似解 x*≈(0.098, 0.049)，理论最优 (0,0)，f*=0。'
+    ];
+    $('#steep-formula').innerHTML=forms[cur];
+    let th='<thead><tr><th>k</th><th>x₁<sup>k</sup></th><th>x₂<sup>k</sup></th><th>‖∇f(x<sup>k</sup>)‖</th><th>状态</th></tr></thead><tbody>';
+    ST_PTS.forEach((p,i)=>{
+      const show=i<=maxK;
+      const cls=cur===4&&i===4?'tr-selected':(cur===3&&(i===3||i===4)?'tr-new':'');
+      const state=i===4?'≤0.5 停止':(show?'继续迭代':'—');
+      th+=`<tr class="${show?cls:''}" style="${show?'':'opacity:.35'}"><td><b>${i}</b></td><td>${show?p[0].toFixed(3):'—'}</td><td>${show?p[1].toFixed(3):'—'}</td><td class="${cur===4&&i===4?'cell-good':''}">${show?ST_GRAD_TXT[i]:'—'}</td><td>${show?state:'—'}</td></tr>`;
+    });
+    $('#steep-table').innerHTML=th+'</tbody>';
+    const res=[
+      '<b>初始化：</b>x⁰=(2,1)：∇f=(4,6)。',
+      '<div class="big">x¹ ≈ (1.161, −0.258)</div>λ₀=13/62；‖∇f‖=2.79 > 0.5。',
+      '<div class="big">x² ≈ (0.442, 0.221)</div>‖∇f‖=1.60 > 0.5。',
+      '<div class="big">x⁴ ≈ (0.098, 0.049)，‖∇f‖=0.353</div>满足终止条件 ‖∇f‖≤0.5。',
+      '<div class="big">k=4 停止；x*≈(0.098, 0.049)</div>理论极小 (0,0)，f*=0。'
+    ];
+    $('#steep-result').innerHTML=res[cur];
+    const caps=[
+      '<b>第 0 步｜初始化。</b>梯度 ∇f=(2x1, 6x2)；在 x⁰=(2,1) 处 ∇f=(4,6)，‖∇f‖=√(16+36)=√52≈7.21>0.5，继续。',
+      '<b>第 1 步｜第一次迭代 k=0。</b>下降方向取负梯度 d⁰=(−4,−6)。沿 x⁰+λd⁰ 代入目标得 φ(λ)=(2−4λ)²+3(1−6λ)²；求 φ′(λ)=0 得 λ₀=13/62，算出 x¹≈(1.161,−0.258)，新梯度范数 2.79。',
+      '<b>第 2 步｜第二次迭代 k=1。</b>按同样步骤：求梯度、取负梯度、线搜索 λ₁、更新 x²。算得 x²≈(0.442, 0.221)，‖∇f‖≈1.60>0.5，还要继续。',
+      '<b>第 3 步｜第 3、4 次迭代。</b>表里依次得到 x³≈(0.257,−0.057)、x⁴≈(0.098,0.049)。注意 x2 会在 0 附近来回摆动，这是最速下降法“锯齿”现象；第 4 步梯度范数 0.353≤0.5，满足停机条件。',
+      '<b>第 4 步｜停止与结论。</b>k=4 停止。近似最小点 x*≈(0.098,0.049)，目标值约 0.0168；理论最优点 (0,0)，f*=0。考试写迭代表 + 停止条件即可。'
+    ];
+    $('#steepest-cap').innerHTML=caps[cur];
+  }
+
+  /* ============================================================
+     ③ 外点罚函数
+     ============================================================ */
+  const EXT_LINES=[
+    {n:'0',t:'原问题是最小化 x1+x2，点在圆 x1²+x2²=2 上。直接代入难，先用罚函数把约束“平方后加到目标上”。'},
+    {n:'1',t:'外点罚函数：<div class="formula">F(x,r)=x<sub>1</sub>+x<sub>2</sub>+r(x<sub>1</sub><sup>2</sup>+x<sub>2</sub><sup>2</sup>−2)<sup>2</sup>，r&gt;0</div>r 越大，违反约束的罚得越重。'},
+    {n:'2',t:'由对称性，最优必在 x1=x2=t 上（目标 x1+x2 与约束都对称）：<div class="formula">F(t,r)=2t+r(2t<sup>2</sup>−2)<sup>2</sup></div>'},
+    {n:'3',t:'对 t 求导并令 0：<div class="formula">F′(t)=2+8rt(2t<sup>2</sup>−2)=0</div>取 r=0.5：4t³−4t+1=0，负根 <b>t≈−1.107</b>。'},
+    {n:'4',t:'换 r=5：40t³−40t+1=0，负根 <b>t≈−1.012</b>；r 增大时 t 越来越靠近 −1。'},
+    {n:'5',t:'令 r→∞，F 的极小点趋于约束圆上使 x1+x2 最小的点：<div class="formula">x*=(−1, −1)，f*=−2，约束 1+1−2=0 ✓</div>'}
+  ];
+  function renderExt(cur){
+    let html='';
+    EXT_LINES.forEach((ln,i)=>{if(i>cur)return;html+=`<div class="line-item ${i===cur?'on':'done'}"><span class="tag">${ln.n}</span>${ln.t}</div>`;});
+    $('#ext-lines').innerHTML=html;
+    const rows=[
+      {r:'0.5',eq:'4t³−4t+1=0',t:'−1.107'},
+      {r:'5',eq:'40t³−40t+1=0',t:'−1.012'},
+      {r:'50',eq:'400t³−400t+1=0',t:'≈−1.001'},
+      {r:'→∞',eq:'极限',t:'−1'}
+    ];
+    let th='<thead><tr><th>罚因子 r</th><th>方程</th><th>负根 t</th></tr></thead><tbody>';
+    rows.forEach((row,i)=>{
+      const r=row.r==='0.5'?0:(row.r==='5'?1:(row.r==='50'?2:3));
+      const show=cur>=r+2; // r=.5 at cur3, r=5 at cur4, r=50/∞ at cur5? adjust: cur3 shows row0, cur4 rows0,1, cur5 rows0,1,2,3
+      let visible = i===0?cur>=3:(i===1?cur>=4:cur>=5);
+      if(i===3) visible=cur>=5;
+      th+=`<tr style="${visible?'':'opacity:.3'}" class="${i===3&&cur>=5?'tr-selected':''}"><td>${row.r}</td><td>${visible?row.eq:'—'}</td><td class="${i===3&&cur>=5?'cell-good':''}">${visible?row.t:'—'}</td></tr>`;
+    });
+    $('#ext-table').innerHTML=th+'</tbody>';
+    if(cur<3){$('#ext-result').innerHTML='<b>当前：</b>先固定 r，把约束平方变成罚项，再对无约束问题求导。';}
+    else if(cur===3){$('#ext-result').innerHTML='<div class="big">r=0.5：t≈−1.107</div>点还在可行域外（t²+t²≈2.45>2）。';}
+    else if(cur===4){$('#ext-result').innerHTML='<div class="big">r=5：t≈−1.012</div>更靠近 t=−1；r 越大罚得越重，越贴近约束。';}
+    else {$('#ext-result').innerHTML='<div class="big">r→∞ ⇒ x*=(−1, −1)，f*=−2</div>外点法从可行域外逼近，最终落在约束上。';}
+    const caps=[
+      '<b>第 0 步｜读题。</b>约束是圆 x1²+x2²=2；目标 x1+x2 在圆上的最小值在第三象限 (−1,−1) 处。外点法不直接解约束，而是把约束“平方”后罚。',
+      '<b>第 1 步｜构造外点罚函数。</b>F=x1+x2+r(x1²+x2²−2)²。注意罚项是平方，所以约束等号两边都罚；r 越大，偏离约束越贵。',
+      '<b>第 2 步｜利用对称性降维。</b>目标 x1+x2 和约束 x1²+x2²−2 在 x1↔x2 交换下不变，所以极小点满足 x1=x2=t。代入后变成一元函数 F(t)=2t+r(2t²−2)²。',
+      '<b>第 3 步｜r=0.5 求驻点。</b>F′=2+8rt(2t²−2)。代 r=0.5：2+4t(2t²−2)=0 ⇒ 4t³−4t+1=0。取靠近 −1 的负根 t≈−1.107，此时点在圆外。',
+      '<b>第 4 步｜r=5 与趋势。</b>代 r=5：2+40t(2t²−2)=0 ⇒ 40t³−40t+1=0，负根 t≈−1.012；r=50 时更接近 −1。规律：r 越大，罚项越硬，t 越靠近 −1。',
+      '<b>第 5 步｜令 r→∞。</b>罚项迫使约束被满足，x*=(−1,−1) 落在圆上，f*=−2。外点法特点：迭代点可以在可行域外，r 逐步增大。'
+    ];
+    $('#exterior-cap').innerHTML=caps[cur];
+  }
+
+  /* ============================================================
+     ④ 内点障碍函数
+     ============================================================ */
+  const INT_LINES=[
+    {n:'0',t:'原问题：min f=x1−2x2；约束 1+x1−x2²≥0（边界是抛物线 x1=x2²−1）与 x2≥0。最小值在边界交点 (0,1)，f=−2。'},
+    {n:'1',t:'对数障碍函数（内点法）：<div class="formula">F(x,r)=x<sub>1</sub>−2x<sub>2</sub>−r[ln(1+x<sub>1</sub>−x<sub>2</sub><sup>2</sup>)+ln x<sub>2</sub>]</div>ln 里面必须 &gt;0，所以点始终在可行域内部。'},
+    {n:'2',t:'令 ∂F/∂x<sub>1</sub>=0、∂F/∂x<sub>2</sub>=0，解得闭式解：<div class="formula">x<sub>1</sub>(r)= (√(1+2r)+3r−1)/2<br>x<sub>2</sub>(r)= (√(1+2r)+1)/2</div>'},
+    {n:'3',t:'让 r→0<sup>+</sup>：√(1+2r)→1，所以 x<sub>1</sub>→0，x<sub>2</sub>→1。最优解 x*=(0,1)，f*=0−2=−2。'}
+  ];
+  const INT_PTS=[{r:'1',x1:1.866,x2:1.366,f:'−0.866'},{r:'0.1',x1:0.1977,x2:1.0477,f:'−1.8977'},{r:'0.01',x1:0.02,x2:1.005,f:'−1.99'},{r:'→0+',x1:0,x2:1,f:'−2'}];
+  function initIntSvg(){
+    const svg=$('#int-svg'); svg.innerHTML='';
+    const ox=50,oy=305,sx=150,sy=170;
+    const X=x=>ox+x*sx, Y=y=>oy-y*sy;
+    // feasible region shading: x1>=x2^2-1, y>=0, up to y=1.55, x up to 1.9
+    // build polygon: bottom-left (ox? x=-1.1 to 1.9) and top boundary curve
+    let shade='M '+X(-0.2)+' '+Y(0)+' L '+X(1.9)+' '+Y(0)+' L '+X(1.9)+' '+Y(1.55)+' ';
+    // top edge from x2=1.55 down along curve? feasible region right of curve; boundary curve x1=x2^2-1 from x2=1.55 (x1=1.4) to x2=0 (x1=-1)...
+    for(let y=1.55;y>=0;y-=0.05){ shade+='L '+X(y*y-1).toFixed(1)+' '+Y(y).toFixed(1)+' '; }
+    shade+='Z';
+    el('path',{d:shade,fill:'#f0fdfa',stroke:'none'},svg);
+    el('line',{x1:20,y1:oy,x2:425,y2:oy,stroke:'#94a3b8',strokeWidth:1.2},svg);
+    el('line',{x1:ox,y1:20,x2:ox,y2:335,stroke:'#94a3b8',strokeWidth:1.2},svg);
+    let d='';
+    for(let y=0;y<=1.55;y+=0.03){const x=y*y-1;d+=(d?' L ':'M ')+X(x).toFixed(1)+' '+Y(y).toFixed(1);}
+    el('path',{d,fill:'none',stroke:'#4338ca',strokeWidth:3,strokeLinecap:'round'},svg);
+    const bl=el('text',{x:X(0.55),y:Y(1.05),'font-size':11,'font-weight':800,fill:'#4338ca'},svg); bl.textContent='1+x1−x2²=0';
+    const reg=el('text',{x:X(0.95),y:Y(0.55),'font-size':12,'font-weight':800,fill:'#0f766e'},svg); reg.textContent='可行域内部';
+    const ax=el('text',{x:410,y:oy-8,'font-size':11,fill:'#64748b'},svg); ax.textContent='x1';
+    const ay=el('text',{x:ox+7,y:30,'font-size':11,fill:'#64748b'},svg); ay.textContent='x2';
+    INT_PTS.forEach((p,i)=>{
+      const g=el('g',{'data-int':'pt','data-i':i,opacity:0},svg);
+      el('circle',{cx:X(p.x1),cy:Y(p.x2),r:i===3?8:6,fill:i===3?'#0f766e':'#f59e0b',stroke:'#fff',strokeWidth:1.4},g);
+      const t=el('text',{x:X(p.x1)+(i===3?-8:9),y:Y(p.x2)-9,'font-size':11,'font-weight':800,fill:i===3?'#0f766e':'#b45309','text-anchor':i===3?'end':'start'},g); t.textContent='r='+p.r;
+    });
+  }
+  function renderInt(cur){
+    $$('#int-svg g[data-int="pt"]').forEach(g=>g.setAttribute('opacity',cur>=3?1:0));
+    let html='';
+    INT_LINES.forEach((ln,i)=>{if(i>cur)return;html+=`<div class="line-item ${i===cur?'on':'done'}"><span class="tag">${ln.n}</span>${ln.t}</div>`;});
+    $('#int-lines').innerHTML=html;
+    let th='<thead><tr><th>r</th><th>x₁(r)</th><th>x₂(r)</th><th>f=x₁−2x₂</th></tr></thead><tbody>';
+    INT_PTS.forEach((p,i)=>{
+      const show=cur>=3;
+      th+=`<tr class="${i===3&&cur>=3?'tr-selected':''}" style="${show?'':'opacity:.3'}"><td>${p.r}</td><td>${show?p.x1:'—'}</td><td>${show?p.x2:'—'}</td><td class="${i===3&&cur>=3?'cell-good':''}">${show?p.f:'—'}</td></tr>`;
+    });
+    $('#int-table').innerHTML=th+'</tbody>';
+    if(cur<2){$('#int-result').innerHTML='<b>当前：</b>先写障碍函数，注意 ln 的括号里必须为正。';}
+    else if(cur===2){$('#int-result').innerHTML='<div class="big">x1(r)=(√(1+2r)+3r−1)/2</div>x2(r)=(√(1+2r)+1)/2；下一步让 r→0⁺。';}
+    else {$('#int-result').innerHTML='<div class="big">x* = (0, 1)，f* = −2</div>r=1→0.1→0.01→0⁺ 时，点从可行域内部逼近边界最优点。';}
+    const caps=[
+      '<b>第 0 步｜看可行域。</b>约束 1+x1−x2²≥0 等价于 x1≥x2²−1，边界是抛物线；再加上 x2≥0。边界与 x1=0 的交点是 (0,1)，目标 x1−2x2 在这里取最小值 −2。',
+      '<b>第 1 步｜写内点障碍函数。</b>把不等式变成对数障碍项：F=x1−2x2−r[ln(1+x1−x2²)+ln x2]。因为 log 要求真数 >0，迭代点被挡在可行域内部；r 越小，障碍越弱，点越靠边界。',
+      '<b>第 2 步｜解出一元闭式。</b>对 F 分别关于 x1、x2 求偏导并令 0，消元可得 x1(r)=(√(1+2r)+3r−1)/2，x2(r)=(√(1+2r)+1)/2。考试若只考公式，记住“求导后解方程”；若给 r 就代进去。',
+      '<b>第 3 步｜令 r→0⁺。</b>r=1 时约 (1.866,1.366)；r=0.1 时约 (0.198,1.048)；r=0.01 时约 (0.020,1.005)。当 r→0⁺，√(1+2r)→1，所以 x1→0、x2→1；f*=−2。内点法特点：迭代点始终在可行域内部。'
+    ];
+    $('#interior-cap').innerHTML=caps[cur];
+  }
+
+  /* ============================================================
+     ⑤ 向量范数
+     ============================================================ */
+  const NORM_LINES=[
+    {n:'1',t:'1-范数（各分量绝对值之和）：<div class="formula">‖x‖<sub>1</sub>=|1|+|−1|+|2|=<b>4</b></div>'},
+    {n:'2',t:'2-范数（平方和开根）：<div class="formula">‖x‖<sub>2</sub>=√(1<sup>2</sup>+(−1)<sup>2</sup>+2<sup>2</sup>)=√6≈<b>2.449</b></div>'},
+    {n:'3',t:'∞-范数（最大绝对值）：<div class="formula">‖x‖<sub>∞</sub>=max{|1|,|−1|,|2|}=<b>2</b></div>大小关系：‖x‖<sub>∞</sub> ≤ ‖x‖<sub>2</sub> ≤ ‖x‖<sub>1</sub>。'}
+  ];
+  function renderNorm(cur){
+    const bars=[
+      {name:'‖x‖1 = 4',val:4,cls:'',show:cur>=1,label:'4'},
+      {name:'‖x‖2 = √6 ≈ 2.449',val:Math.sqrt(6),cls:'teal',show:cur>=2,label:'2.449'},
+      {name:'‖x‖∞ = 2',val:2,cls:'amber',show:cur>=3,label:'2'}
+    ];
+    let bh='';
+    bars.forEach(b=>{
+      bh+=`<div class="bar-row"><div class="bar-lab"><span>${b.name}</span><span>${b.show?b.label:'?'}</span></div><div class="bar-track"><div class="bar-fill ${b.cls}" style="width:${b.show?b.val/4*100:0}%"></div></div></div>`;
+    });
+    $('#norm-bars').innerHTML=bh;
+    let html='';
+    NORM_LINES.forEach((ln,i)=>{if(i>cur)return;html+=`<div class="line-item ${i===cur?'on':'done'}"><span class="tag">${ln.n}</span>${ln.t}</div>`;});
+    $('#norm-lines').innerHTML=html || '<div class="small-note">点“下一步”逐个计算三种范数。</div>';
+    const res=[
+      '向量 x=(1, −1, 2)：三个分量绝对值为 1、1、2。',
+      '<div class="big">‖x‖₁ = 4</div>绝对值和：1+1+2=4。',
+      '<div class="big">‖x‖₂ = √6 ≈ 2.449</div>平方和：1+1+4=6，开根。',
+      '<div class="big">‖x‖∞ = 2</div>最大绝对值：max(1,1,2)=2；∞范数 ≤ 2范数 ≤ 1范数。'
+    ];
+    $('#norm-result').innerHTML=res[cur];
+    const caps=[
+      '<b>第 0 步｜读向量。</b>x=(1,−1,2)，三个分量的绝对值分别为 1、1、2；中间是 −1，取绝对值后是 1。',
+      '<b>第 1 步｜1-范数。</b>直接把每个分量取绝对值再相加：|1|+|−1|+|2|=1+1+2=4。',
+      '<b>第 2 步｜2-范数。</b>先把分量平方相加，再开算术平方根：√(1²+(−1)²+2²)=√(1+1+4)=√6≈2.449。',
+      '<b>第 3 步｜∞-范数。</b>取所有分量绝对值中的最大者：max{1,1,2}=2。一般有 ‖x‖∞ ≤ ‖x‖2 ≤ ‖x‖1；本题 2 ≤ 2.449 ≤ 4 ✓。'
+    ];
+    $('#norm-cap').innerHTML=caps[cur];
+  }
+
+  /* ---------- init ---------- */
+  initLagSvg(); initSteepSvg(); initIntSvg();
+  steppers.lagrange=makeStepper('lagrange',5,renderLag);
+  steppers.steepest=makeStepper('steepest',4,renderSteep);
+  steppers.exterior=makeStepper('exterior',5,renderExt);
+  steppers.interior=makeStepper('interior',3,renderInt);
+  steppers.norm=makeStepper('norm',3,renderNorm);
+  const qp=new URLSearchParams(location.search);
+  const initHash=(qp.get('tab')||location.hash||'#lagrange').replace('#','');
+  showTab(initHash);
+  if(qp.has('step') && steppers[initHash]) steppers[initHash].go(+qp.get('step'));
+  window.__anim=steppers;
+})();
+</script>
+</body>
+</html>

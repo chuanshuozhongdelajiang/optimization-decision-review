@@ -144,13 +144,23 @@ sub,sup{font-size:68%; line-height:0;}
 }
 /* 隐藏平台注入的评论区、工具栏与右下角“豆包AI生成”角标 */
 #miaoda-html-comment, #ccm-html-header-ssr{display:none !important;}
+/* 例题动画入口 */
+.headtools{display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:flex-end;}
+.anim-pill{display:inline-flex; align-items:center; gap:5px; text-decoration:none; font-size:12.5px; font-weight:800; color:#0e5f66; background:#e8f7f6; border:1px solid #b8e6e1; border-radius:999px; padding:4px 12px; white-space:nowrap; transition:all .15s ease;}
+.anim-pill:hover{background:#d5f1ee; border-color:#7fd4cc;}
+.hero-anim{display:inline-flex; align-items:center; gap:5px; margin-top:12px; margin-right:8px; padding:6px 12px; border-radius:10px; background:rgba(255,255,255,.17); border:1px solid rgba(255,255,255,.34); color:#fff; text-decoration:none; font-size:12.5px; font-weight:800; position:relative; z-index:2; transition:all .15s ease;}
+.hero-anim:hover{background:rgba(255,255,255,.29); transform:translateY(-1px);}
+@media print{.headtools,.hero-anim{display:none !important;}}
 </style>
 </head>
 <body>
 <header class="sitehead">
   <div class="headrow">
     <div class="brand">优化与决策 · 五天通关<small>2026.12.21 – 12.25 · 每天只看当天这一份</small></div>
-    <div class="examdate">12.25 周五晚 · 闭卷</div>
+    <div class="headtools">
+      <a class="anim-pill" href="animations.html">▶ 例题动画</a>
+      <div class="examdate">12.25 周五晚 · 闭卷</div>
+    </div>
   </div>
   <nav class="tabs" role="tablist" aria-label="按天切换">
     <button class="tab" type="button" data-day="mon" role="tab" aria-controls="mon"><b>周一</b><span>线性规划</span></button>
@@ -168,6 +178,7 @@ sub,sup{font-size:68%; line-height:0;}
     <h1>周一 · 线性规划</h1>
     <p class="hero-sub">标准化 → 原始单纯形 → 写对偶 → 从最优表读对偶解</p>
     <div class="hero-tags"><span class="chip">5.1 / 5.2 / 5.4 / 5.5</span><span class="chip">预计 7 小时</span><span class="chip">2 页精简</span></div>
+    <a class="hero-anim" href="animations.html#mon">▶ 看周一例题动画（7 道）</a>
     <button class="checkin" type="button" data-day="mon">✓ 标记今日完成</button>
     <div class="toc" data-day="mon" aria-label="本日目录"></div>
   </div>
@@ -394,6 +405,7 @@ sub,sup{font-size:68%; line-height:0;}
     <h1>周二 · 图与网络 + 对策论</h1>
     <p class="hero-sub">三种矩阵 → 最小树 → Dijkstra → 最大流 → 矩阵对策 LP</p>
     <div class="hero-tags"><span class="chip">12.1–12.4</span><span class="chip">对策论 P25–28</span><span class="chip">预计 9 小时</span></div>
+    <a class="hero-anim" href="animations.html#tue">▶ 看周二例题动画（4 道 + Dijkstra）</a>
     <button class="checkin" type="button" data-day="tue">✓ 标记今日完成</button>
     <div class="toc" data-day="tue" aria-label="本日目录"></div>
   </div>
@@ -570,6 +582,7 @@ sub,sup{font-size:68%; line-height:0;}
     <h1>周三 · 动态规划 + 决策论</h1>
     <p class="hero-sub">DP 五类母题 → 不确定型五准则 → EMV/EOL → 贝叶斯</p>
     <div class="hero-tags"><span class="chip">第八章</span><span class="chip">决策论</span><span class="chip">预计 9 小时</span></div>
+    <a class="hero-anim" href="animations.html#wed">▶ 看周三例题动画（9 道）</a>
     <button class="checkin" type="button" data-day="wed">✓ 标记今日完成</button>
     <div class="toc" data-day="wed" aria-label="本日目录"></div>
   </div>
@@ -810,6 +823,7 @@ sub,sup{font-size:68%; line-height:0;}
     <h1>周四 · 最优性条件 + 梯度法 + 罚函数 + 概念</h1>
     <p class="hero-sub">KKT → 最速下降法 → 外点/内点 → 第2章概念 + 第4章凸规划</p>
     <div class="hero-tags"><span class="chip">第3/6/7章</span><span class="chip">第2/4章</span><span class="chip">预计 9 小时</span></div>
+    <a class="hero-anim" href="animations.html#thu">▶ 看周四例题动画（5 道）</a>
     <button class="checkin" type="button" data-day="thu">✓ 标记今日完成</button>
     <div class="toc" data-day="thu" aria-label="本日目录"></div>
   </div>
@@ -1118,6 +1132,7 @@ sub,sup{font-size:68%; line-height:0;}
     <h1>周五 · 错题回炉 + 考场保命单</h1>
     <p class="hero-sub">9 张步骤模板 → 保命优先级 → 14 个易错点 → 考场策略</p>
     <div class="hero-tags"><span class="chip">今晚考试</span><span class="chip">不开新题</span><span class="chip">2 页精简</span></div>
+    <a class="hero-anim" href="animations.html">▶ 回看全部例题动画</a>
     <button class="checkin" type="button" data-day="fri">✓ 标记今日完成</button>
     <div class="toc" data-day="fri" aria-label="本日目录"></div>
   </div>

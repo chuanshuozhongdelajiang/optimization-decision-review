@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dijkstra 最短路：一步一步教你算</title>
+<style>
+:root{color-scheme:light;}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{margin:0;background:radial-gradient(900px 420px at 12% -8%,#e0e7ff 0,rgba(224,231,255,0) 62%),#f4f6fb;color:#0f172a;font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;line-height:1.65;-webkit-font-smoothing:antialiased;}
+.page{width:min(100% - 32px,1000px);margin:0 auto;padding:34px 0 56px;}
+.hero{margin-bottom:22px;}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;background:#e0e7ff;color:#3730a3;font-size:12.5px;font-weight:800;letter-spacing:.08em;}
+.eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:#4f46e5;}
+.hero h1{margin:12px 0 10px;font-size:clamp(28px,4.2vw,40px);line-height:1.18;letter-spacing:-.02em;color:#0f172a;}
+.hero .lead{margin:0;max-width:880px;font-size:16px;color:#334155;}
+.hero .lead strong{color:#4338ca;}
+.hero-strip{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;}
+.hero-strip span{padding:5px 11px;border-radius:999px;background:#fff;border:1px solid #dbe3f0;color:#334155;font-size:13px;font-weight:600;}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:20px;box-shadow:0 8px 24px rgba(15,23,42,.045);padding:22px;}
+.two-col{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,.9fr);gap:18px;align-items:start;margin-top:18px;}
+.side-col{display:flex;flex-direction:column;gap:18px;}
+.kicker{font-size:11.5px;font-weight:800;letter-spacing:.12em;color:#6366f1;margin-bottom:4px;}
+.card h2{margin:0 0 10px;font-size:20px;line-height:1.3;color:#0f172a;}
+.card h3{margin:0 0 5px;font-size:15px;line-height:1.4;color:#1e1b4b;}
+.card p{margin:0 0 10px;font-size:14px;color:#334155;}
+.edge-list{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 16px;}
+.edge-list span{padding:3px 9px;border-radius:7px;background:#f8fafc;border:1px solid #e2e8f0;font-size:13px;font-weight:700;color:#334155;font-family:"Cambria Math","Times New Roman",Georgia,serif;}
+.steps{list-style:none;margin:0;padding:0;counter-reset:calcstep;display:flex;flex-direction:column;gap:14px;}
+.steps>li{position:relative;counter-increment:calcstep;padding:0 0 0 38px;}
+.steps>li::before{content:counter(calcstep);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;background:#eef2ff;color:#3730a3;font-size:12.5px;font-weight:800;display:flex;align-items:center;justify-content:center;}
+.steps p{margin:0 0 6px;font-size:14px;color:#334155;}
+.calc-line{margin:5px 0 0;padding:8px 11px;border-radius:9px;background:#f8fafc;border:1px solid #e2e8f0;color:#1e293b;font-size:13.5px;line-height:1.6;overflow-x:auto;white-space:nowrap;font-family:"Cambria Math","Times New Roman","Microsoft YaHei",serif;}
+.calc-line strong{color:#4338ca;}
+.calc-line .up{color:#c2410c;font-weight:700;}
+.calc-line .ok{color:#0f766e;font-weight:700;}
+.check-list{list-style:none;margin:4px 0 12px;padding:0;display:flex;flex-direction:column;gap:6px;}
+.check-list li{display:flex;justify-content:space-between;gap:10px;padding:6px 9px;border-radius:8px;background:#f8fafc;font-size:13px;color:#334155;}
+.check-list li b{color:#1e293b;white-space:nowrap;}
+.answer{padding:12px 14px;border-radius:12px;background:#ccfbf1;border:1px solid #99f6e4;color:#115e59;font-size:14px;font-weight:700;line-height:1.65;}
+.answer span{font-size:16px;}
+.tips{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px;}
+.tips li{position:relative;padding:9px 10px 9px 30px;border-radius:10px;background:#fffaf0;border:1px solid #fde8c4;font-size:13.5px;color:#57421a;}
+.tips li::before{content:"!";position:absolute;left:10px;top:9px;width:14px;height:14px;border-radius:50%;background:#f59e0b;color:#fff;font-size:10px;font-weight:900;display:flex;align-items:center;justify-content:center;line-height:1;}
+.m{font-family:"Cambria Math","Times New Roman",Georgia,serif;font-size:1.04em;color:#312e81;white-space:nowrap;}
+.foot-note{margin:16px 2px 0;font-size:12.5px;color:#64748b;text-align:center;}
+
+/* ===== 互动分步模块（作用域限定在 #dd-demo 内） ===== */
+#dd-demo{--ink:#0f172a;--muted:#475569;--line:#e2e8f0;--perm:#6d28d9;--perm-d:#4c1d95;--warm:#d97706;--warm-d:#9a3412;--teal:#0f766e;--teal-d:#115e59;width:100%;margin:0;color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;line-height:1.55;}
+#dd-demo *{box-sizing:border-box;}
+#dd-demo:focus{outline:none;}
+#dd-demo:focus-visible{outline:3px solid #a5b4fc;outline-offset:3px;}
+#dd-demo .dd-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 18px;margin-bottom:12px;}
+#dd-demo .dd-title{font-size:19px;font-weight:800;letter-spacing:.01em;color:#0f172a;}
+#dd-demo .dd-sub{font-size:13px;color:var(--muted);margin-top:2px;}
+#dd-demo .dd-legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12.5px;color:#334155;}
+#dd-demo .dd-legend span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;}
+#dd-demo .dot{display:inline-block;width:10px;height:10px;border-radius:50%;border:2px solid #64748b;background:#fff;}
+#dd-demo .dot.perm{background:var(--perm);border-color:var(--perm-d);}
+#dd-demo .dot.temp{background:#fffbeb;border-color:var(--warm);}
+#dd-demo .dot.inf{background:#fff;border-color:#64748b;border-style:dashed;}
+#dd-demo .dot.path{background:var(--teal);border-color:var(--teal-d);}
+#dd-demo .dd-board{width:100%;background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;}
+#dd-demo .dd-board svg{display:block;width:100%;min-width:640px;height:auto;font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;}
+#dd-demo .node-circle{fill:#fff;stroke:#64748b;stroke-width:2;transition:fill .2s,stroke .2s,stroke-width .2s;}
+#dd-demo .node-name{font-size:15px;font-weight:800;text-anchor:middle;fill:#0f172a;}
+#dd-demo .node-val{font-size:11.5px;font-weight:700;text-anchor:middle;fill:#475569;}
+#dd-demo .node.perm .node-circle{fill:var(--perm);stroke:var(--perm-d);}
+#dd-demo .node.perm .node-name,#dd-demo .node.perm .node-val{fill:#fff;}
+#dd-demo .node.temp .node-circle{fill:#fffbeb;stroke:var(--warm);stroke-width:2.6;}
+#dd-demo .node.temp .node-name{fill:#7c2d12;}
+#dd-demo .node.temp .node-val{fill:var(--warm-d);}
+#dd-demo .node.unseen .node-circle{fill:#fff;stroke:#64748b;stroke-dasharray:4 3;}
+#dd-demo .node.unseen .node-val{fill:#64748b;}
+#dd-demo .node.now .node-circle{stroke-width:4;}
+#dd-demo .node.path .node-circle{fill:var(--teal);stroke:var(--teal-d);stroke-width:3;}
+#dd-demo .node.path .node-name,#dd-demo .node.path .node-val{fill:#fff;}
+#dd-demo .edge-line{fill:none;stroke-linecap:round;transition:stroke .2s,stroke-width .2s,opacity .2s;}
+#dd-demo .edge-line.state-base{stroke:#94a3b8;stroke-width:2.4;}
+#dd-demo .edge-line.state-relax{stroke:#ea580c;stroke-width:3.8;}
+#dd-demo .edge-line.state-path{stroke:var(--teal);stroke-width:4.2;}
+#dd-demo .w{font-size:16px;font-weight:800;fill:#334155;paint-order:stroke;stroke:#fff;stroke-width:6px;stroke-linejoin:round;transition:fill .2s;}
+#dd-demo .edge-group.is-relax .w{fill:#c2410c;}
+#dd-demo .edge-group.is-path .w{fill:var(--teal-d);}
+#dd-demo .dd-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;}
+#dd-demo .dd-step{font-size:14px;font-weight:800;color:#312e81;background:#eef2ff;border-radius:999px;padding:6px 12px;white-space:nowrap;}
+#dd-demo .dd-btns{display:flex;flex-wrap:wrap;gap:8px;}
+#dd-demo .dd-btn{min-height:44px;min-width:44px;padding:0 15px;border-radius:11px;border:1px solid #cbd5e1;background:#fff;color:#0f172a;font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:background .15s,border-color .15s,transform .05s;}
+#dd-demo .dd-btn:hover:not(:disabled){background:#f1f5f9;border-color:#94a3b8;}
+#dd-demo .dd-btn:active:not(:disabled){transform:translateY(1px);}
+#dd-demo .dd-btn.primary{background:#4f46e5;border-color:#4f46e5;color:#fff;}
+#dd-demo .dd-btn.primary:hover:not(:disabled){background:#4338ca;border-color:#4338ca;}
+#dd-demo .dd-btn:focus-visible{outline:3px solid #a5b4fc;outline-offset:2px;}
+#dd-demo .dd-btn:disabled{opacity:.45;cursor:not-allowed;}
+#dd-demo .dd-caption{margin:10px 0 0;padding:10px 12px;border-left:4px solid #6366f1;background:#f8fafc;border-radius:0 10px 10px 0;font-size:14px;color:#1e293b;}
+#dd-demo .dd-caption strong{color:#312e81;}
+#dd-demo .dd-tablewrap{margin-top:10px;overflow-x:auto;border:1px solid var(--line);border-radius:12px;}
+#dd-demo table{width:100%;min-width:320px;border-collapse:collapse;font-size:13px;text-align:center;}
+#dd-demo th,#dd-demo td{padding:7px 4px;border-bottom:1px solid #e2e8f0;white-space:nowrap;}
+#dd-demo tr:last-child td,#dd-demo tr:last-child th{border-bottom:0;}
+#dd-demo thead th{background:#f1f5f9;color:#334155;font-weight:800;}
+#dd-demo tbody th{background:#f8fafc;color:var(--muted);font-weight:700;width:74px;text-align:left;padding-left:10px;}
+#dd-demo td.val{font-weight:800;transition:background .2s,color .2s;}
+#dd-demo td.val.perm{background:#ede9fe;color:#5b21b6;}
+#dd-demo td.val.temp{background:#ffedd5;color:#9a3412;}
+#dd-demo td.val.unseen{background:#f8fafc;color:#64748b;}
+#dd-demo td.val.path{background:#ccfbf1;color:var(--teal-d);}
+#dd-demo td.pred{color:#334155;font-weight:600;}
+#dd-demo .dd-note{font-size:12.5px;color:var(--muted);margin:8px 0 0;}
+
+@media (max-width:860px){
+  .two-col{grid-template-columns:1fr;}
+}
+@media (max-width:560px){
+  .page{width:min(100% - 24px,1000px);padding:22px 0 38px;}
+  .card{padding:15px;border-radius:16px;}
+  #dd-demo .dd-title{font-size:17px;}
+  #dd-demo .dd-legend{font-size:12px;gap:4px 10px;}
+  #dd-demo .dd-btn{padding:0 12px;font-size:13.5px;}
+  #dd-demo table{font-size:12px;}
+  #dd-demo tbody th{width:64px;padding-left:6px;}
+  #dd-demo .dd-caption{font-size:13.5px;}
+  .hero .lead{font-size:15px;}
+  .calc-line{font-size:13px;}
+}
+.anim-topnav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px;font-size:13px;}
+.anim-topnav a,.anim-topnav span.cur{display:inline-flex;align-items:center;gap:5px;text-decoration:none;padding:6px 11px;border-radius:10px;background:rgba(255,255,255,.85);border:1px solid #e2e8f0;font-weight:700;color:#334155;}
+.anim-topnav a:hover{border-color:#a5b4fc;color:#4338ca;}
+.anim-topnav span.cur{background:#4338ca;border-color:#4338ca;color:#fff;}
+</style>
+</head>
+<body>
+<main class="page">
+  <div class="anim-topnav">
+    <a href="index.html">← 五天通关主页</a>
+    <a href="animations.html">例题动画总览</a>
+    <a href="anim-lp.html">周一 线性规划</a>
+    <a href="anim-graph.html">周二 图与对策</a>
+    <span class="cur">周二 · Dijkstra 单独动画</span>
+    <a href="anim-dp.html">周三 动态规划/决策</a>
+    <a href="anim-opt.html">周四 最优性/梯度/罚函数</a>
+  </div>
+  <header class="hero">
+    <div class="eyebrow">最短路 · Dijkstra 标号法</div>
+    <h1>一步一步教你算最短路径</h1>
+    <p class="lead">不用死背步骤，先记住一个循环：<strong>在未永久点里选 T 最小的固定为 P → 从它出发松弛出边 → 更新 T 和前驱 λ</strong>。下面用一张自拟的 5 点有向图带你走完全程，点“下一步”就能看到标号和图中颜色同步变化。</p>
+    <div class="hero-strip" aria-label="解题流程">
+      <span>① 选 min T</span>
+      <span>② 固定为 P</span>
+      <span>③ 松弛出边</span>
+      <span>④ 记前驱 λ</span>
+      <span>⑤ 倒推路径</span>
+    </div>
+  </header>
+
+  <section class="card" id="dd-demo" tabindex="0" aria-label="Dijkstra 标号法分步演示">
+    <div class="dd-head">
+      <div>
+        <div class="dd-title">互动标号图 · 点“下一步”看变化</div>
+        <div class="dd-sub">5 个顶点 · 7 条有向边 · 权值全非负（自拟示例，非教材原题）</div>
+      </div>
+      <div class="dd-legend" aria-label="图例">
+        <span><i class="dot perm"></i>P：永久标号</span>
+        <span><i class="dot temp"></i>T：临时标号</span>
+        <span><i class="dot inf"></i>T=∞：还没到达</span>
+        <span><i class="dot path"></i>最终最短路</span>
+      </div>
+    </div>
+
+    <div class="dd-board">
+      <svg viewBox="0 0 760 380" role="img" aria-label="五个顶点的有向加权图示意：v1到v2权2，v1到v3权5，v2到v3权1，v2到v4权6，v3到v4权2，v3到v5权5，v4到v5权1">
+        <defs>
+          <marker id="ddArrBase" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 4 L0 8 Z" fill="#94a3b8"/></marker>
+          <marker id="ddArrRelax" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 4 L0 8 Z" fill="#ea580c"/></marker>
+          <marker id="ddArrPath" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 4 L0 8 Z" fill="#0f766e"/></marker>
+        </defs>
+
+        <g class="edge-group" id="dd-edge-12">
+          <line class="edge-line state-base" id="dd-line-12" x1="102.8" y1="182.2" x2="227.2" y2="102.8" marker-end="url(#ddArrBase)"/>
+          <text class="w" x="149" y="128" text-anchor="middle">2</text>
+        </g>
+        <g class="edge-group" id="dd-edge-13">
+          <line class="edge-line state-base" id="dd-line-13" x1="103.5" y1="216.6" x2="226.5" y2="288.4" marker-end="url(#ddArrBase)"/>
+          <text class="w" x="147" y="265" text-anchor="middle">5</text>
+        </g>
+        <g class="edge-group" id="dd-edge-23">
+          <line class="edge-line state-base" id="dd-line-23" x1="255" y1="118" x2="255" y2="272" marker-end="url(#ddArrBase)"/>
+          <text class="w" x="272" y="200" text-anchor="start">1</text>
+        </g>
+        <g class="edge-group" id="dd-edge-24">
+          <line class="edge-line state-base" id="dd-line-24" x1="285.1" y1="98.5" x2="459.9" y2="176.5" marker-end="url(#ddArrBase)"/>
+          <text class="w" x="368" y="118" text-anchor="middle">6</text>
+        </g>
+        <g class="edge-group" id="dd-edge-34">
+          <line class="edge-line state-base" id="dd-line-34" x1="284.6" y1="290.5" x2="460.4" y2="204.5" marker-end="url(#ddArrBase)"/>
+          <text class="w" x="372" y="231" text-anchor="middle">2</text>
+        </g>
+        <g class="edge-group" id="dd-edge-35">
+          <line class="edge-line state-base" id="dd-line-35" x1="286.8" y1="296.3" x2="643.2" y2="183.7" marker-end="url(#ddArrBase)"/>
+          <text class="w" x="548" y="249" text-anchor="middle">5</text>
+        </g>
+        <g class="edge-group" id="dd-edge-45">
+          <line class="edge-line state-base" id="dd-line-45" x1="523" y1="190" x2="642" y2="190" marker-end="url(#ddArrBase)"/>
+          <text class="w" x="582" y="173" text-anchor="middle">1</text>
+        </g>
+
+        <g class="node perm now" id="dd-node-1" transform="translate(75,200)">
+          <circle class="node-circle" r="29"/>
+          <text class="node-name" y="-3">v₁</text>
+          <text class="node-val" y="14">P=0</text>
+        </g>
+        <g class="node unseen" id="dd-node-2" transform="translate(255,85)">
+          <circle class="node-circle" r="29"/>
+          <text class="node-name" y="-3">v₂</text>
+          <text class="node-val" y="14">T=∞</text>
+        </g>
+        <g class="node unseen" id="dd-node-3" transform="translate(255,305)">
+          <circle class="node-circle" r="29"/>
+          <text class="node-name" y="-3">v₃</text>
+          <text class="node-val" y="14">T=∞</text>
+        </g>
+        <g class="node unseen" id="dd-node-4" transform="translate(490,190)">
+          <circle class="node-circle" r="29"/>
+          <text class="node-name" y="-3">v₄</text>
+          <text class="node-val" y="14">T=∞</text>
+        </g>
+        <g class="node unseen" id="dd-node-5" transform="translate(675,190)">
+          <circle class="node-circle" r="29"/>
+          <text class="node-name" y="-3">v₅</text>
+          <text class="node-val" y="14">T=∞</text>
+        </g>
+      </svg>
+    </div>
+
+    <div class="dd-bar">
+      <div class="dd-step" id="dd-step-label" aria-live="polite">第 1 / 6 步 · 初始化</div>
+      <div class="dd-btns">
+        <button type="button" class="dd-btn" id="dd-prev" disabled>上一步</button>
+        <button type="button" class="dd-btn primary" id="dd-next">下一步</button>
+        <button type="button" class="dd-btn" id="dd-reset">重置</button>
+      </div>
+    </div>
+
+    <p class="dd-caption" id="dd-caption" aria-live="polite">先把起点固定：P(v₁)=0，其余四个点先记为 T=∞；此时永久集合 S={v₁}。</p>
+
+    <div class="dd-tablewrap">
+      <table aria-label="Dijkstra 标号表">
+        <thead>
+          <tr><th scope="col">顶点</th><th scope="col">v₁</th><th scope="col">v₂</th><th scope="col">v₃</th><th scope="col">v₄</th><th scope="col">v₅</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">当前标号</th>
+            <td class="val perm" id="dd-val-1">P=0</td><td class="val unseen" id="dd-val-2">T=∞</td><td class="val unseen" id="dd-val-3">T=∞</td><td class="val unseen" id="dd-val-4">T=∞</td><td class="val unseen" id="dd-val-5">T=∞</td>
+          </tr>
+          <tr><th scope="row">前驱 λ</th>
+            <td class="pred" id="dd-pred-1">—</td><td class="pred" id="dd-pred-2">—</td><td class="pred" id="dd-pred-3">—</td><td class="pred" id="dd-pred-4">—</td><td class="pred" id="dd-pred-5">—</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="dd-note">橙边 = 本步正在松弛的边；点“下一步”看标号如何更新（聚焦本区域后也可用键盘 ← / →）。手机上看图可左右滑动。图和数据均为教学示例。</p>
+  </section>
+
+  <div class="two-col">
+    <article class="card">
+      <div class="kicker">WORKED EXAMPLE</div>
+      <h2>完整手算过程，照着写一遍</h2>
+      <p>先把 7 条有向边列清楚：</p>
+      <div class="edge-list" aria-label="有向边及权值">
+        <span>1→2：2</span><span>1→3：5</span><span>2→3：1</span><span>2→4：6</span><span>3→4：2</span><span>3→5：5</span><span>4→5：1</span>
+      </div>
+
+      <ol class="steps">
+        <li>
+          <h3>初始化，并先从起点 v<sub>1</sub> 松弛一次</h3>
+          <p>令 <span class="m">P(v<sub>1</sub>) = 0</span>，其余点 <span class="m">T(v<sub>2</sub>) = T(v<sub>3</sub>) = T(v<sub>4</sub>) = T(v<sub>5</sub>) = ∞</span>，永久集合 <span class="m">S = {v<sub>1</sub>}</span>。从 v<sub>1</sub> 出发的两条边：</p>
+          <div class="calc-line">v<sub>1</sub>→v<sub>2</sub>：0 + 2 = 2 &lt; ∞ ⇒ <strong>T(v<sub>2</sub>) = 2</strong>，λ(v<sub>2</sub>) = v<sub>1</sub></div>
+          <div class="calc-line">v<sub>1</sub>→v<sub>3</sub>：0 + 5 = 5 &lt; ∞ ⇒ <strong>T(v<sub>3</sub>) = 5</strong>，λ(v<sub>3</sub>) = v<sub>1</sub></div>
+        </li>
+
+        <li>
+          <h3>固定 v<sub>2</sub>：未永久点里 T 最小</h3>
+          <p>此时 <span class="m">T(v<sub>2</sub>) = 2</span> 最小，把 v<sub>2</sub> 改为永久 <span class="m">P(v<sub>2</sub>) = 2</span>，加入 S。再从 v<sub>2</sub> 松弛它的两条出边：</p>
+          <div class="calc-line">v<sub>2</sub>→v<sub>3</sub>：2 + 1 = 3 &lt; 5 ⇒ <strong>T(v<sub>3</sub>) = 3</strong>，λ(v<sub>3</sub>) = v<sub>2</sub> <span class="up">（由 5 更新为 3）</span></div>
+          <div class="calc-line">v<sub>2</sub>→v<sub>4</sub>：2 + 6 = 8 &lt; ∞ ⇒ <strong>T(v<sub>4</sub>) = 8</strong>，λ(v<sub>4</sub>) = v<sub>2</sub> <span class="up">（新增）</span></div>
+        </li>
+
+        <li>
+          <h3>固定 v<sub>3</sub>：3 比 8 小</h3>
+          <p>比较未永久点 <span class="m">T(v<sub>3</sub>) = 3，T(v<sub>4</sub>) = 8，T(v<sub>5</sub>) = ∞</span>，选 v<sub>3</sub>，令 <span class="m">P(v<sub>3</sub>) = 3</span>。从 v<sub>3</sub> 松弛：</p>
+          <div class="calc-line">v<sub>3</sub>→v<sub>4</sub>：3 + 2 = 5 &lt; 8 ⇒ <strong>T(v<sub>4</sub>) = 5</strong>，λ(v<sub>4</sub>) = v<sub>3</sub> <span class="up">（由 8 更新为 5）</span></div>
+          <div class="calc-line">v<sub>3</sub>→v<sub>5</sub>：3 + 5 = 8 &lt; ∞ ⇒ <strong>T(v<sub>5</sub>) = 8</strong>，λ(v<sub>5</sub>) = v<sub>3</sub> <span class="up">（新增）</span></div>
+        </li>
+
+        <li>
+          <h3>固定 v<sub>4</sub>：5 比 8 小</h3>
+          <p>未永久点里 <span class="m">T(v<sub>4</sub>) = 5</span> 最小，令 <span class="m">P(v<sub>4</sub>) = 5</span>。从 v<sub>4</sub> 松弛：</p>
+          <div class="calc-line">v<sub>4</sub>→v<sub>5</sub>：5 + 1 = 6 &lt; 8 ⇒ <strong>T(v<sub>5</sub>) = 6</strong>，λ(v<sub>5</sub>) = v<sub>4</sub> <span class="up">（由 8 更新为 6）</span></div>
+        </li>
+
+        <li>
+          <h3>固定 v<sub>5</sub>，算法结束</h3>
+          <p>只剩 v<sub>5</sub>，令 <span class="m">P(v<sub>5</sub>) = 6</span>。此时所有顶点都已永久，标号计算完成。</p>
+          <div class="calc-line"><span class="ok">P：P(v<sub>1</sub>)=0，P(v<sub>2</sub>)=2，P(v<sub>3</sub>)=3，P(v<sub>4</sub>)=5，P(v<sub>5</sub>)=6</span></div>
+        </li>
+
+        <li>
+          <h3>沿前驱 λ 反推最短路径</h3>
+          <p>从终点 v<sub>5</sub> 倒着找前驱：<span class="m">v<sub>5</sub> ← v<sub>4</sub> ← v<sub>3</sub> ← v<sub>2</sub> ← v<sub>1</sub></span>。再正着写出来：</p>
+          <div class="calc-line"><strong>最短路：v<sub>1</sub> → v<sub>2</sub> → v<sub>3</sub> → v<sub>4</sub> → v<sub>5</sub>，长度 = 2 + 1 + 2 + 1 = 6</strong></div>
+        </li>
+      </ol>
+    </article>
+
+    <div class="side-col">
+      <aside class="card">
+        <div class="kicker">CHECK</div>
+        <h2>换条路比一比</h2>
+        <p>其他候选路线都比 6 长，所以最短距离确实是 6：</p>
+        <ul class="check-list">
+          <li><span>v<sub>1</sub>→v<sub>3</sub>→v<sub>4</sub>→v<sub>5</sub></span><b>5 + 2 + 1 = 8</b></li>
+          <li><span>v<sub>1</sub>→v<sub>2</sub>→v<sub>4</sub>→v<sub>5</sub></span><b>2 + 6 + 1 = 9</b></li>
+          <li><span>v<sub>1</sub>→v<sub>3</sub>→v<sub>5</sub></span><b>5 + 5 = 10</b></li>
+        </ul>
+        <div class="answer"><span>最短路径：v<sub>1</sub> → v<sub>2</sub> → v<sub>3</sub> → v<sub>4</sub> → v<sub>5</sub></span><br>最短距离：6</div>
+      </aside>
+
+      <aside class="card">
+        <div class="kicker">TRAPS</div>
+        <h2>考场易错点</h2>
+        <ul class="tips">
+          <li><b>只从刚固定的 P 点松弛。</b>还挂着 T 的点不能拿来松弛出边。</li>
+          <li><b>只有严格更小才覆盖：</b><span class="m">T(v<sub>j</sub>) &gt; P(v<sub>k</sub>) + w<sub>kj</sub></span> 才更新；相等不更新。</li>
+          <li><b>算完别忘整理答案：</b>先沿 λ 从终点倒推到起点，再把路径正着写一遍。</li>
+          <li><b>Dijkstra 要求边权非负。</b>出现负权边时不能直接用这一套。</li>
+        </ul>
+      </aside>
+    </div>
+  </div>
+
+  <p class="foot-note">本页图为自拟教学示例，非教材原题；所有数据仅用于讲解 Dijkstra 标号法。</p>
+</main>
+
+<script>
+(function(){
+  try{
+    var root = document.getElementById('dd-demo');
+    if(!root) return;
+    var ids = ['1','2','3','4','5'];
+    var stages = [
+      {
+        name:'初始化',
+        nodes:{'1':['perm','P=0'],'2':['unseen','T=∞'],'3':['unseen','T=∞'],'4':['unseen','T=∞'],'5':['unseen','T=∞']},
+        pred:{'1':'—','2':'—','3':'—','4':'—','5':'—'},
+        relax:[], now:'1', path:false,
+        caption:'先把起点固定：<strong>P(v₁)=0</strong>，其余四个点先记为 T=∞；此时永久集合 S={v₁}。下一步先沿 v₁ 的出边做松弛。'
+      },
+      {
+        name:'松弛 v₁',
+        nodes:{'1':['perm','P=0'],'2':['temp','T=2'],'3':['temp','T=5'],'4':['unseen','T=∞'],'5':['unseen','T=∞']},
+        pred:{'1':'—','2':'v₁','3':'v₁','4':'—','5':'—'},
+        relax:['12','13'], now:'1', path:false,
+        caption:'用 P(v₁)=0 松弛 v₁ 的两条出边：<strong>T(v₂)=0+2=2</strong>，<strong>T(v₃)=0+5=5</strong>，前驱都记作 v₁。未永久点中 T 最小的是 v₂=2。'
+      },
+      {
+        name:'固定 v₂ 并松弛',
+        nodes:{'1':['perm','P=0'],'2':['perm','P=2'],'3':['temp','T=3'],'4':['temp','T=8'],'5':['unseen','T=∞']},
+        pred:{'1':'—','2':'v₁','3':'v₂','4':'v₂','5':'—'},
+        relax:['23','24'], now:'2', path:false,
+        caption:'T(v₂)=2 最小，固定为 <strong>P(v₂)=2</strong>。从 v₂ 松弛：<strong>T(v₃)=2+1=3</strong>（原 5，更新）；<strong>T(v₄)=2+6=8</strong>（原 ∞，更新）。未永久点里最小的是 v₃=3。'
+      },
+      {
+        name:'固定 v₃ 并松弛',
+        nodes:{'1':['perm','P=0'],'2':['perm','P=2'],'3':['perm','P=3'],'4':['temp','T=5'],'5':['temp','T=8']},
+        pred:{'1':'—','2':'v₁','3':'v₂','4':'v₃','5':'v₃'},
+        relax:['34','35'], now:'3', path:false,
+        caption:'T(v₃)=3 最小，固定为 <strong>P(v₃)=3</strong>。从 v₃ 松弛：<strong>T(v₄)=3+2=5</strong>（原 8，更新）；<strong>T(v₅)=3+5=8</strong>（原 ∞，更新）。未永久点里最小的是 v₄=5。'
+      },
+      {
+        name:'固定 v₄ 并松弛',
+        nodes:{'1':['perm','P=0'],'2':['perm','P=2'],'3':['perm','P=3'],'4':['perm','P=5'],'5':['temp','T=6']},
+        pred:{'1':'—','2':'v₁','3':'v₂','4':'v₃','5':'v₄'},
+        relax:['45'], now:'4', path:false,
+        caption:'剩下 T(v₄)=5 与 T(v₅)=8，选较小的 v₄，固定为 <strong>P(v₄)=5</strong>。从 v₄ 松弛：<strong>T(v₅)=5+1=6</strong>（原 8，更新），前驱改为 v₄。只剩 v₅=6，下一步固定它。'
+      },
+      {
+        name:'固定 v₅ · 完成',
+        nodes:{'1':['perm','P=0'],'2':['perm','P=2'],'3':['perm','P=3'],'4':['perm','P=5'],'5':['perm','P=6']},
+        pred:{'1':'—','2':'v₁','3':'v₂','4':'v₃','5':'v₄'},
+        relax:[], now:'5', path:true,
+        caption:'最后固定 <strong>P(v₅)=6</strong>，所有顶点都已永久，算法结束。沿前驱反推：v₅←v₄←v₃←v₂←v₁，最短路 <strong>v₁→v₂→v₃→v₄→v₅，长度 6</strong>。'
+      }
+    ];
+    var allEdges = ['12','13','23','24','34','35','45'];
+    var pathEdges = ['12','23','34','45'];
+    var cur = 0;
+    var prevBtn = document.getElementById('dd-prev');
+    var nextBtn = document.getElementById('dd-next');
+    var resetBtn = document.getElementById('dd-reset');
+    var stepLabel = document.getElementById('dd-step-label');
+    var caption = document.getElementById('dd-caption');
+    if(!prevBtn || !nextBtn || !resetBtn || !stepLabel || !caption) return;
+
+    function render(){
+      var st = stages[cur];
+      stepLabel.textContent = '第 ' + (cur + 1) + ' / ' + stages.length + ' 步 · ' + st.name;
+      caption.innerHTML = st.caption;
+
+      ids.forEach(function(id){
+        var info = st.nodes[id];
+        var g = document.getElementById('dd-node-' + id);
+        if(g){
+          g.setAttribute('class', 'node ' + info[0] + (id === st.now ? ' now' : '') + (st.path ? ' path' : ''));
+          var val = g.querySelector('.node-val');
+          if(val) val.textContent = info[1];
+        }
+        var td = document.getElementById('dd-val-' + id);
+        if(td){
+          td.textContent = info[1];
+          td.className = 'val ' + (st.path ? 'path' : info[0]);
+        }
+        var pd = document.getElementById('dd-pred-' + id);
+        if(pd) pd.textContent = st.pred[id] || '—';
+      });
+
+      allEdges.forEach(function(e){
+        var line = document.getElementById('dd-line-' + e);
+        var group = document.getElementById('dd-edge-' + e);
+        if(!line || !group) return;
+        var state = 'base';
+        var marker = 'url(#ddArrBase)';
+        group.classList.remove('is-relax','is-path');
+        if(st.path && pathEdges.indexOf(e) !== -1){
+          state = 'path';
+          marker = 'url(#ddArrPath)';
+          group.classList.add('is-path');
+        } else if(st.relax.indexOf(e) !== -1){
+          state = 'relax';
+          marker = 'url(#ddArrRelax)';
+          group.classList.add('is-relax');
+        }
+        line.setAttribute('class', 'edge-line state-' + state);
+        line.setAttribute('marker-end', marker);
+      });
+
+      prevBtn.disabled = (cur === 0);
+      nextBtn.disabled = (cur === stages.length - 1);
+      nextBtn.textContent = (cur === stages.length - 1) ? '已完成' : '下一步';
+    }
+
+    nextBtn.addEventListener('click', function(){
+      if(cur < stages.length - 1){ cur++; render(); }
+    });
+    prevBtn.addEventListener('click', function(){
+      if(cur > 0){ cur--; render(); }
+    });
+    resetBtn.addEventListener('click', function(){ cur = 0; render(); });
+    root.addEventListener('keydown', function(e){
+      if(e.key === 'ArrowRight'){ e.preventDefault(); if(cur < stages.length - 1){ cur++; render(); } }
+      else if(e.key === 'ArrowLeft'){ e.preventDefault(); if(cur > 0){ cur--; render(); } }
+    });
+    render();
+  }catch(err){
+    if(window.console && console.error){ console.error(err); }
+  }
+})();
+</script>
+</body>
+</html>
